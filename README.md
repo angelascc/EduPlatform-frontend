@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Eduplatform · Frontend
 
-## Getting Started
+Interfaz web de Eduplatform desarrollada con Next.js 16 (App Router), React 19, TypeScript y Tailwind CSS 4.
 
-First, run the development server:
+La ruta `/` muestra la portada de bienvenida. La barra de navegación y el pie de página se comparten entre todas las rutas. **Puedes abrir la portada sin iniciar el backend ni configurar variables de entorno.**
+
+## Desarrollo local
+
+Se recomienda Node.js 24 con npm. Desde la raíz de `eduplatform_frontend`, ejecuta estos comandos en el orden indicado.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [http://localhost:3001](http://localhost:3001). El puerto está definido en [package.json](package.json).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Conexión con el backend
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+El backend está en `../eduplatform_backend` y utiliza el puerto **3000**. La portada actual todavía no realiza peticiones a la API.
 
-## Learn More
+Para preparar la conexión local, crea o edita `.env.local` en la raíz del frontend y asigna el siguiente valor a la variable de [.env.example](.env.example).
 
-To learn more about Next.js, take a look at the following resources:
+```dotenv
+NEXT_PUBLIC_API_URL=http://localhost:3000
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Las variables con el prefijo `NEXT_PUBLIC_` pueden quedar expuestas en el navegador. Evita guardar secretos en ellas.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Dónde hacer cambios
 
-## Deploy on Vercel
+| Archivo | Función |
+| --- | --- |
+| [src/app/page.tsx](src/app/page.tsx) | Contenido de la portada `/`. |
+| [src/app/layout.tsx](src/app/layout.tsx) | Layout raíz, idioma, metadatos y favicon. Renderiza `Navbar` y `Footer` alrededor de `children`. |
+| [src/components/layout/Navbar.tsx](src/components/layout/Navbar.tsx) | Navegación y panel «Sobre nosotros». |
+| [src/components/layout/Footer.tsx](src/components/layout/Footer.tsx) | Pie de página con el año actual. |
+| [src/components/layout/Brand.tsx](src/components/layout/Brand.tsx) | Enlace de marca compartido por la barra de navegación y el pie de página. |
+| [src/app/globals.css](src/app/globals.css) | Tema de Tailwind, tipografía, colores y fondo de la portada. |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Los componentes usan clases de Tailwind. Para cambiar los colores de toda la interfaz, edita las variables de `@theme` en `globals.css`. Por ejemplo, `--color-brand` define el color de `text-brand`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+El logo y el favicon usan [public/book_favicon.png](public/book_favicon.png). La ilustración de la portada está en [public/paisaje.svg](public/paisaje.svg).
+
+## Verificación y producción
+
+| Comando | Función |
+| --- | --- |
+| `npm run lint` | Analiza el código con ESLint. |
+| `npx next typegen && npx tsc --noEmit` | Genera los tipos de las rutas y comprueba TypeScript sin emitir JavaScript. |
+| `npm run build` | Compila la aplicación para producción. |
+| `npm start` | Sirve la compilación en el puerto 3001. Detén antes el servidor de desarrollo si ocupa ese puerto. |

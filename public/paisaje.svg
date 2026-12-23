@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 340" preserveAspectRatio="none">
+  <defs>
+    <path id="pine" d="M0 0L-12 32H-7L-18 54H-11L-24 80H24L11 54H18L7 32H12Z"/>
+    <g id="forest">
+      <use href="#pine" x="0" y="34"/>
+      <use href="#pine" x="36"/>
+      <use href="#pine" x="68" y="26"/>
+    </g>
+  </defs>
+  <circle cx="1030" cy="160" r="79" fill="#ffcd91"/>
+  <path fill="#d6cbff" d="M0 80Q130 48 350 164T815 177Q975 103 1150 152T1440 65V340H0Z"/>
+  <path fill="#b5a3f8" d="M0 98Q135 92 317 175T792 199T1190 143T1440 117V340H0Z"/>
+  <path fill="#9276e9" d="M0 136Q186 184 449 222T935 221Q1170 139 1440 146V340H0Z"/>
+  <path fill="#fff0da" d="M753 224C1050 251 474 273 890 340H561C330 272 990 251 753 224"/>
+  <g fill="#7352d2">
+    <use href="#forest" x="166" y="137"/>
+    <use href="#forest" x="1190" y="124"/>
+    <path d="M0 157Q296 212 575 340H0ZM1440 145Q1199 174 864 340H1440Z"/>
+  </g>
+  <g fill="#5136ad">
+    <use href="#forest" transform="translate(28 106) scale(1.8)"/>
+    <use href="#forest" transform="translate(1300 88) scale(2)"/>
+    <use href="#forest" x="296" y="233"/>
+    <use href="#forest" x="1084" y="232"/>
+    <path d="M0 216Q236 246 437 340H0ZM1440 216Q1185 248 984 340H1440Z"/>
+  </g>
+  <path d="M284 68q14 0 20 10q6-12 20-14m11-26q9 0 14 7q5-9 14-10m745 35q10 0 15 8q5-10 15-12" fill="none" stroke="#775aba" stroke-width="4" stroke-linecap="round"/>
+</svg>
