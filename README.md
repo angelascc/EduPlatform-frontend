@@ -17,15 +17,29 @@ Abre [http://localhost:3001](http://localhost:3001). El puerto está definido en
 
 ## Conexión con el backend
 
-El backend está en `../eduplatform_backend` y utiliza el puerto **3000**. La portada actual todavía no realiza peticiones a la API.
+En desarrollo local, la API utiliza el puerto **3000**. El cliente de Better Auth en [src/lib/auth-client.ts](src/lib/auth-client.ts) envía las solicitudes a `/api/auth` con la cookie de sesión. La barra de navegación consulta la sesión al cargar la página.
 
-Para preparar la conexión local, crea o edita `.env.local` en la raíz del frontend y asigna el siguiente valor a la variable de [.env.example](.env.example).
+Para cambiar el origen de la API, crea o edita `.env.local` en la raíz del frontend y asigna el siguiente valor a la variable de [.env.example](.env.example).
 
 ```dotenv
 NEXT_PUBLIC_API_URL=http://localhost:3000
 ```
 
 Las variables con el prefijo `NEXT_PUBLIC_` pueden quedar expuestas en el navegador. Evita guardar secretos en ellas.
+
+## Autenticación
+
+Inicia el backend con `FRONTEND_URL=http://localhost:3001` y `BETTER_AUTH_URL=http://localhost:3000`. Abre el frontend con `localhost` para que el origen coincida con la configuración del backend.
+
+| Ruta | Función |
+| --- | --- |
+| [/register](http://localhost:3001/register) | Registro con nombre, correo y contraseña. El servidor asigna el rol `user`. |
+| [/login](http://localhost:3001/login) | Inicio de sesión con correo y contraseña. |
+| [/forgot-password](http://localhost:3001/forgot-password) | Solicitud del enlace de recuperación. |
+| `/reset-password` | Nueva contraseña mediante el enlace del correo. |
+| [/account](http://localhost:3001/account) | Datos de la sesión, cambio de contraseña y cierre de sesión. |
+
+Para enviar correos de recuperación, configura `RESEND_API_KEY` y `MAIL_FROM` únicamente en el backend. El cambio de contraseña desde la cuenta cierra las demás sesiones.
 
 ## Dónde hacer cambios
 
@@ -46,6 +60,7 @@ El logo y el favicon usan [public/book_favicon.png](public/book_favicon.png). La
 
 | Comando | Función |
 | --- | --- |
+| `node --test tests/auth.test.mjs` | Prueba Better Auth en memoria con Node.js 24, sin base de datos ni envío de correos. |
 | `npm run lint` | Analiza el código con ESLint. |
 | `npx next typegen && npx tsc --noEmit` | Genera los tipos de las rutas y comprueba TypeScript sin emitir JavaScript. |
 | `npm run build` | Compila la aplicación para producción. |
