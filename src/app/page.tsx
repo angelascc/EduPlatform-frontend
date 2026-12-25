@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export const metadata = { title: "Eduplatform | Inicio" };
 
 export default function Home() {
@@ -11,6 +13,12 @@ export default function Home() {
         <p className="text-balance">
           Tu espacio para aprender en línea, a tu ritmo y desde cualquier lugar.
         </p>
+        <Link
+          href="/courses"
+          className="mt-7 inline-block rounded-xl bg-brand px-6 py-3 text-base font-semibold text-white hover:bg-violet-800"
+        >
+          Explorar cursos →
+        </Link>
       </div>
     </main>
   );

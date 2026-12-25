@@ -14,9 +14,10 @@ const titles = {
   account: "Cambiar contraseña",
 };
 
-type Props =
+type Props = { courseId?: number } & (
   | { mode: "reset-password"; token: string }
-  | { mode: Exclude<keyof typeof titles, "reset-password">; token?: never };
+  | { mode: Exclude<keyof typeof titles, "reset-password">; token?: never }
+);
 
 const errors: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "El correo o la contraseña son incorrectos.",
@@ -33,7 +34,7 @@ const errors: Record<string, string> = {
 
 const link = "font-semibold text-brand hover:underline";
 
-export function AuthForm({ mode, token }: Props) {
+export function AuthForm({ mode, token, courseId }: Props) {
   const router = useRouter();
   const { data, isPending } = authClient.useSession();
   const [busy, setBusy] = useState(false);
@@ -115,7 +116,7 @@ export function AuthForm({ mode, token }: Props) {
       } else if (reset || account) {
         setSuccess("Tu contraseña se actualizó correctamente.");
       } else {
-        router.replace("/account");
+        router.replace(courseId ? `/courses/${courseId}` : "/account");
       }
     });
   }

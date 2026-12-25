@@ -1,47 +1,25 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { SessionLinks } from "@/components/auth/SessionLinks";
 import { Brand } from "./Brand";
+import { CourseSearch } from "./CourseSearch";
 
 export function Navbar() {
   return (
-    <header>
+    <header className="border-b border-violet-100">
       <nav
-        className="mx-auto flex min-h-18 w-[88%] max-w-site items-center justify-between gap-3 text-sm font-medium sm:min-h-[86px] sm:gap-6 sm:text-base"
+        className="mx-auto flex w-[94%] max-w-site flex-wrap items-center gap-3 py-4 text-sm font-semibold sm:gap-5 lg:min-h-21 lg:flex-nowrap"
         aria-label="Principal"
       >
         <Brand />
-        <div className="flex items-center gap-4 sm:gap-6">
-          <Link className="hidden hover:text-brand md:block" href="/">
-            Inicio
-          </Link>
-          <button
-            type="button"
-            popoverTarget="about"
-            className="hidden hover:text-brand lg:block"
-          >
-            Sobre nosotros
-          </button>
-          <SessionLinks />
-        </div>
+        <Link href="/courses" className="hover:text-brand">
+          Catálogo
+        </Link>
+        <Suspense fallback={<div className="flex-1" />}>
+          <CourseSearch />
+        </Suspense>
+        <SessionLinks />
       </nav>
-      <section
-        id="about"
-        popover="auto"
-        className="m-auto max-w-[min(90%,460px)] rounded-2xl p-8 text-center text-ink backdrop:bg-ink/40"
-      >
-        <h2 className="text-xl font-bold">Sobre Eduplatform</h2>
-        <p className="my-4 text-muted">
-          Aprende en línea a tu ritmo y desde cualquier lugar.
-        </p>
-        <button
-          type="button"
-          popoverTarget="about"
-          popoverTargetAction="hide"
-          className="text-brand"
-        >
-          Cerrar
-        </button>
-      </section>
     </header>
   );
 }

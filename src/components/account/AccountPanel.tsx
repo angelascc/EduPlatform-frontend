@@ -1,14 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { AccountRecords } from "./AccountRecords";
+import { managementRole } from "@/lib/courses";
 import Link from "next/link";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { authClient } from "@/lib/auth-client";
-import { AccountSidebar, type AccountView } from "./AccountSidebar";
+import { AccountSidebar } from "./AccountSidebar";
 import { getPanel } from "./sections";
 
-export function AccountPanel() {
-  const [view, setView] = useState<AccountView>("profile");
+const titles = {
+  profile: "Mi cuenta",
+  password: "Configuración",
+  purchases: "Mis compras",
+  subscriptions: "Mis membresías",
+  notifications: "Notificaciones",
+  certificates: "Mis certificados",
+};
+export function AccountPanel({ requested }: { requested: string }) {
+  const view = Object.hasOwn(titles, requested)
+    ? (requested as keyof typeof titles)
+    : "profile";
   const { data, isPending, error } = authClient.useSession();
 
   if (isPending) {
@@ -39,7 +50,7 @@ export function AccountPanel() {
   }
 
   const { user } = data;
-  const panel = getPanel(user.role);
+  const panel = getPanel(managementRole(user));
   const initials = user.name
     .trim()
     .split(/\s+/)
@@ -50,10 +61,10 @@ export function AccountPanel() {
 
   return (
     <div className="mx-auto grid w-full max-w-site grid-rows-[auto_1fr] md:grid-cols-[16rem_minmax(0,1fr)] md:grid-rows-1">
-      <AccountSidebar panel={panel} view={view} onSelect={setView} />
+      <AccountSidebar key={view} panel={panel} view={view} />
       <div className="min-w-0 px-4 py-7 sm:px-8 lg:px-12 lg:py-10">
         <h1 className="mb-6 text-3xl font-bold tracking-tight">
-          {view === "profile" ? "Mi cuenta" : "Configuración"}
+          {titles[view]}
         </h1>
         {view === "profile" ? (
           <section
@@ -79,7 +90,11 @@ export function AccountPanel() {
           </section>
         ) : (
           <section className="rounded-2xl border border-violet-100 bg-white p-6 shadow-sm sm:p-8">
-            <AuthForm key={user.id} mode="account" />
+            {view === "password" ? (
+              <AuthForm key={user.id} mode="account" />
+            ) : (
+              <AccountRecords key={user.id + ":" + view} view={view} />
+            )}
           </section>
         )}
       </div>
