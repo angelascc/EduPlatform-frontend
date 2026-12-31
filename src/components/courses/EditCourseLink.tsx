@@ -1,7 +1,8 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import Link from "next/link";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/services/auth-client";
 import { canEditCourse, type Course } from "@/lib/courses";
 
 export function EditCourseLink({
@@ -15,17 +16,7 @@ export function EditCourseLink({
       href={`/courses/${id}/edit`}
       className="inline-flex items-center gap-2 rounded-lg border border-violet-200 bg-white px-3 py-2 text-sm font-semibold text-brand shadow-sm hover:bg-violet-50"
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="size-4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      >
-        <path d="M4 16 16 4l4 4L8 20H4zm10-10 4 4" />
-      </svg>
+      <Pencil aria-hidden="true" className="size-4" />
       Editar curso
     </Link>
   );

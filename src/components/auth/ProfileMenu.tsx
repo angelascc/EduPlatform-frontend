@@ -1,21 +1,57 @@
 import Link from "next/link";
+import { BadgeCheck } from "lucide-react";
+import { getProfileSummary, type Summary } from "@/services/profile";
 import { useRef, useState, useEffect } from "react";
+import { Avatar } from "@/components/media/Avatar";
 import { SignOut } from "./SignOut";
 
 const options = [
-  ["/account", "Mi perfil"],
-  ["/account?view=certificates", "Mis certificados"],
-  ["/account?view=purchases", "Mis compras"],
-  ["/account?view=subscriptions", "Mis membresías"],
-  ["/account?view=password", "Configuración"],
+  ["/my-learning", "Mi progreso"],
+  ["/account", "Mi cuenta"],
 ];
+
+function ProfileSummary({ name }: { name: string }) {
+  const [summary, setSummary] = useState<Summary | null>();
+  useEffect(() => {
+    const controller = new AbortController();
+    getProfileSummary(controller.signal)
+      .then(setSummary)
+      .catch(() => {
+        if (!controller.signal.aborted) setSummary(null);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const displayName =
+    summary?.displayName?.trim() || name.trim().split(/\s+/)[0];
+  return (
+    <div className="mb-1 border-b border-violet-100 px-3 pt-2 pb-4 wrap-anywhere">
+      <p
+        aria-live="polite"
+        className="text-lg font-bold tracking-tight text-ink"
+      >
+        {summary === undefined ? "¡Hola!" : `¡Hola, ${displayName}!`}
+      </p>
+      {summary?.plan && (
+        <div
+          className="mt-3 rounded-lg bg-violet-50 px-3 py-2.5"
+          aria-live="polite"
+        >
+          <p className="text-xs font-semibold text-muted">Tu plan actual es:</p>
+          <p className="mt-1 flex items-center gap-1.5 font-bold text-brand">
+            <BadgeCheck aria-hidden="true" className="size-4 shrink-0" />
+            {summary.plan}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function ProfileMenu({
   user,
-  links,
 }: {
-  user: { name: string; email: string };
-  links: { href: string; label: string }[];
+  user: { name: string; image?: string | null };
 }) {
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
@@ -56,30 +92,11 @@ export function ProfileMenu({
         onClick={() => setOpen(!open)}
         className="grid size-9 place-items-center rounded-full bg-brand text-white sm:size-10"
       >
-        {user.name
-          .trim()
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((word) => word[0])
-          .join("")
-          .toUpperCase()}
+        <Avatar image={user.image} />
       </button>
       {open && (
         <div className="absolute top-full right-0 z-30 mt-3 w-64 rounded-xl border border-violet-100 bg-white p-2 shadow-xl">
-          <div className="mb-1 border-b border-violet-100 p-3 wrap-anywhere">
-            {user.name}
-            <p className="text-xs font-normal text-muted">{user.email}</p>
-          </div>
-          {links.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setOpen(false)}
-              className={item + " md:hidden"}
-            >
-              {label}
-            </Link>
-          ))}
+          <ProfileSummary name={user.name} />
           {options.map(([href, label]) => (
             <Link
               key={href}

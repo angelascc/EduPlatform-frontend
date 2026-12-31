@@ -1,9 +1,10 @@
 "use client";
 
+import { link } from "@/styles/formStyles";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/services/auth-client";
 import { Field } from "./Field";
 
 const titles = {
@@ -31,8 +32,6 @@ const errors: Record<string, string> = {
   BANNED_USER: "Tu cuenta está suspendida.",
   SESSION_EXPIRED: "Tu sesión venció. Vuelve a iniciar sesión.",
 };
-
-const link = "font-semibold text-brand hover:underline";
 
 export function AuthForm({ mode, token, courseId }: Props) {
   const router = useRouter();

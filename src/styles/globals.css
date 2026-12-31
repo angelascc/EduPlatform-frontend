@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Arial, Helvetica, sans-serif;
+  --color-brand: #6944de;
+  --color-ink: #211b43;
+  --color-muted: #595772;
+  --container-site: 1220px;
+  --background-image-landscape:
+    url("/paisaje.svg"), linear-gradient(#faf9ff, #ede9ff 65%, #ffe7dc);
+}
+
+@layer base {
+  button:enabled {
+    cursor: pointer;
+  }
+}
+
+/* The editor scrolls below the shared navbar. */
+body:has(> main[data-course-editor]) {
+  height: 100dvh;
+  min-height: 0;
+}
+
+@media (max-height: 36rem) {
+  body:has(> main[data-course-editor]) {
+    & > header nav {
+      min-height: 0;
+      padding-block: 0.25rem;
+      row-gap: 0.25rem;
+    }
+  }
+}
+
+@utility scrollbar-hidden {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

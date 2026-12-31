@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 export const metadata = { title: "Eduplatform | Inicio" };
@@ -17,7 +18,11 @@ export default function Home() {
           href="/courses"
           className="mt-7 inline-block rounded-xl bg-brand px-6 py-3 text-base font-semibold text-white hover:bg-violet-800"
         >
-          Explorar cursos →
+          Explorar cursos{" "}
+          <ArrowRight
+            aria-hidden="true"
+            className="inline size-4 align-text-bottom"
+          />
         </Link>
       </div>
     </main>

@@ -6,6 +6,8 @@ export const courseStatuses = {
 };
 
 export type Course = {
+  imageUrl?: string | null;
+  videoUrl?: string | null;
   createdBy: string;
   slug: string;
   status: keyof typeof courseStatuses;
@@ -23,13 +25,12 @@ export type List<T> = {
 };
 export type Reviews = List<{
   id: number;
-  user: { name: string };
+  createdAt: string;
+  user: { name: string; image: string | null };
   rating: number;
   comment: string | null;
 }> & { averageRating: number | null };
 
-export const origin =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 export const price = (value: string) =>
   Number(value) === 0
     ? "Gratis"
@@ -37,41 +38,6 @@ export const price = (value: string) =>
         style: "currency",
         currency: "PEN",
       }).format(Number(value));
-
-export class CourseError extends Error {
-  readonly status: number;
-  constructor(status: number) {
-    super("No se pudo consultar la API de cursos");
-    this.status = status;
-  }
-}
-
-export async function getCourseData<T>(
-  path: string,
-  signal?: AbortSignal,
-): Promise<T> {
-  const response = await fetch(new URL("/api/" + path, origin), {
-    cache: "no-store",
-    credentials: "include",
-    signal: signal
-      ? AbortSignal.any([signal, AbortSignal.timeout(8000)])
-      : AbortSignal.timeout(8000),
-  });
-  if (!response.ok) throw new CourseError(response.status);
-  return response.json();
-}
-
-export async function getAllPages<T>(path: string, signal?: AbortSignal) {
-  const items: T[] = [];
-  for (let page = 1; ; page++) {
-    const { data, meta } = await getCourseData<List<T>>(
-      `${path}?limit=100&page=${page}`,
-      signal,
-    );
-    items.push(...data);
-    if (page >= meta.totalPages) return items;
-  }
-}
 
 export const orders = [
   ["newest", "Más recientes"],
@@ -178,20 +144,20 @@ export function courseChanges(course: Course | null, fields: FormData) {
   return changes;
 }
 
-export async function updateCourse(
-  id: number | undefined,
-  changes: ReturnType<typeof courseChanges>,
-) {
-  const response = await fetch(
-    new URL(id ? `/api/courses/${id}` : "/api/courses", origin),
-    {
-      method: id ? "PATCH" : "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(changes),
-      signal: AbortSignal.timeout(15000),
-    },
-  );
-  if (!response.ok) throw new CourseError(response.status);
-  return response.json() as Promise<Course>;
+export function mediaUrl(value?: string | null) {
+  if (!value || value.length > 2048 || !/^https?:\/\//i.test(value))
+    return null;
+  try {
+    const url = new URL(value);
+    return url.username || url.password ? null : url.href;
+  } catch {
+    return null;
+  }
+}
+
+export function courseCoverUrl(course: Pick<Course, "id" | "imageUrl">) {
+  const url = mediaUrl(course.imageUrl);
+  if (!url) return null;
+  const path = new URL(url).pathname;
+  return path.startsWith(`/api/courses/${course.id}/media/image/`) ? url : null;
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SessionLinks } from "@/components/auth/SessionLinks";
 import { Brand } from "./Brand";
-import { CourseSearch } from "./CourseSearch";
+import { CourseSearch } from "@/components/form/CourseSearch";
 
 export function Navbar() {
   return (

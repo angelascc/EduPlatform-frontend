@@ -1,149 +1,64 @@
+import {
+  BadgeCheck,
+  ChevronRight,
+  CreditCard,
+  UserRound,
+  UserRoundPen,
+} from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactElement } from "react";
+import { sections } from "@/lib/account";
+import { AvatarField } from "@/components/form/AvatarField";
 
-import { SignOut } from "@/components/auth/SignOut";
-import type { getPanel } from "./sections";
-
-const destinations: Record<string, string> = {
-  Cursos: "/account/courses",
-  "Cursos que imparto": "/teaching/courses",
-  "Panel general": "/admin",
-  "Mis cursos": "/my-learning",
-  "Mi progreso": "/my-learning",
-  Certificados: "/account?view=certificates",
-  "Mis compras": "/account?view=purchases",
-  "Mis suscripciones": "/account?view=subscriptions",
-  Notificaciones: "/account?view=notifications",
+const icons = {
+  profile: UserRoundPen,
+  account: UserRound,
+  subscriptions: BadgeCheck,
+  purchases: CreditCard,
 };
 
-const option =
-  "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold hover:bg-violet-50 aria-current:bg-violet-100 aria-current:text-brand";
-
-function SidebarGroup({
-  title,
-  items,
-}: {
-  title: string;
-  items: (string | ReactElement)[];
-}) {
-  return (
-    <section>
-      <h2 className="mb-1 px-3 text-xs font-bold tracking-widest text-muted uppercase">
-        {title}
-      </h2>
-      <ul className="text-sm text-muted">
-        {items.map((item) => (
-          <li
-            key={typeof item === "string" ? item : item.key}
-            className="flex items-center gap-3 px-3 py-2"
-          >
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-violet-300"
-            />
-            {item}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 export function AccountSidebar({
-  panel,
+  user,
   view,
+  refresh,
 }: {
-  panel: ReturnType<typeof getPanel>;
+  user: { name: string; image?: string | null };
   view: string;
+  refresh: () => void;
 }) {
-  const [open, setOpen] = useState(false);
   return (
-    <aside className="border-b border-violet-100 bg-white md:border-r md:border-b-0">
-      <div className="px-4 py-4 md:px-5 md:py-8">
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="account-sections"
-          onClick={() => setOpen(!open)}
-          className="group flex w-full items-center justify-between px-3 font-semibold md:hidden"
-        >
-          Secciones de mi cuenta
-          <svg
-            className="size-5 transition-transform group-aria-expanded:rotate-180"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </button>
-        <div
-          id="account-sections"
-          className={`space-y-5 pt-5 md:block md:pt-0 ${open ? "block" : "hidden"}`}
-        >
-          <div>
+    <aside className="min-w-0 overflow-hidden rounded-3xl border border-violet-100 bg-white shadow-[0_8px_32px_-12px_rgba(47,33,95,0.16)]">
+      <div
+        aria-hidden="true"
+        className="h-16 bg-landscape bg-cover bg-center bg-no-repeat md:h-28 lg:h-32"
+      />
+      <AvatarField user={user} refresh={refresh} />
+      <nav
+        aria-label="Mi cuenta"
+        className="grid grid-cols-2 gap-1.5 p-3 md:grid-cols-1 md:gap-2 md:p-4 lg:p-5"
+      >
+        {(Object.keys(sections) as (keyof typeof sections)[]).map((key) => {
+          const Icon = icons[key];
+          return (
             <Link
-              href="/account"
-              aria-current={view === "profile" ? "page" : undefined}
-              className={option}
+              key={key}
+              href={key === "account" ? "/account" : "/account?view=" + key}
+              aria-current={key === view ? "page" : undefined}
+              className="group flex min-h-12 items-center gap-2 rounded-2xl px-2 py-2 text-sm font-semibold text-muted transition-colors hover:bg-slate-50 hover:text-ink focus-visible:outline-brand aria-[current=page]:bg-violet-50 aria-[current=page]:text-brand md:min-h-16 md:gap-3 md:px-3 md:text-base lg:gap-4"
             >
-              <svg
-                className="size-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21v-1a8 6 0 0 1 16 0v1" />
-              </svg>
-              Mi cuenta
-            </Link>
-            <p className="mt-5 border-t border-violet-100 px-3 pt-5 text-xs text-muted">
-              Secciones
-            </p>
-          </div>
-          {[
-            ...panel.groups,
-            { title: "Personal", items: ["Notificaciones"] },
-          ].map(({ title, items }) => (
-            <SidebarGroup
-              key={title}
-              title={title}
-              items={items.map((item) =>
-                destinations[item] ? (
-                  <Link
-                    key={item}
-                    href={destinations[item]}
-                    className="flex-1 text-brand hover:underline"
-                  >
-                    {item}
-                  </Link>
-                ) : (
-                  item
-                ),
+              <span className="grid size-7 shrink-0 place-items-center rounded-xl transition-colors md:size-10 md:bg-slate-100 md:group-hover:bg-violet-100 md:group-aria-[current=page]:bg-brand md:group-aria-[current=page]:text-white">
+                <Icon aria-hidden="true" className="size-5" strokeWidth={1.8} />
+              </span>
+              {sections[key]}
+              {key === view && (
+                <ChevronRight
+                  aria-hidden="true"
+                  className="ml-auto hidden size-5 md:block"
+                />
               )}
-            />
-          ))}
-          <SidebarGroup
-            title="Configuración"
-            items={[
-              <Link
-                key="password"
-                href="/account?view=password"
-                aria-current={view === "password" ? "page" : undefined}
-                className="flex-1 text-left hover:text-brand aria-current:text-brand"
-              >
-                Cambiar contraseña
-              </Link>,
-            ]}
-          />
-          <SignOut />
-        </div>
-      </div>
+            </Link>
+          );
+        })}
+      </nav>
     </aside>
   );
 }

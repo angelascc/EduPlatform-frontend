@@ -37,7 +37,7 @@ test("Registro, sesión, cambio de contraseña y recuperación con Better Auth",
     }
     return res;
   });
-  const { authClient: client } = await import("../src/lib/auth-client.ts");
+  const { authClient: client } = await import("../src/services/auth-client.ts");
   const email = "test@example.com",
     password = crypto.randomUUID(),
     next = crypto.randomUUID();

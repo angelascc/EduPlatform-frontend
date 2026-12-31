@@ -1,17 +1,9 @@
 import Link from "next/link";
-import { CatalogFilters } from "@/components/courses/CatalogFilters";
+import { CatalogFilters } from "@/components/form/CatalogFilters";
 import { CourseCard } from "@/components/courses/CourseCard";
-import { Pagination } from "@/components/courses/Pagination";
-import {
-  apiParams,
-  catalogParams,
-  getAllPages,
-  getCourseData,
-  pageNumber,
-  type Category,
-  type Course,
-  type List,
-} from "@/lib/courses";
+import { Pagination } from "@/components/ui/Pagination";
+import { apiParams, catalogParams, pageNumber } from "@/lib/courses";
+import { getCategories, getCatalog } from "@/services/courses";
 
 export const metadata = { title: "Cursos | Eduplatform" };
 
@@ -22,12 +14,8 @@ export default async function Courses({ searchParams }: PageProps<"/courses">) {
   const length = params.get("search")?.length ?? 0;
   const invalid = length === 1 || length > 100;
   const [categories, results] = await Promise.all([
-    getAllPages<Category>("categories").catch(() => []),
-    invalid
-      ? null
-      : getCourseData<List<Course>>(`courses?${apiParams(params, page)}`).catch(
-          () => null,
-        ),
+    getCategories().catch(() => []),
+    invalid ? null : getCatalog(apiParams(params, page)).catch(() => null),
   ]);
   return (
     <main className="mx-auto w-[88%] max-w-site flex-1 pt-7 pb-16 sm:pt-12">

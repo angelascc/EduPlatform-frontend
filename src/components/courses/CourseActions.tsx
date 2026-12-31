@@ -1,5 +1,6 @@
 "use client";
 
+import { Bookmark, Copy } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 
 function subscribe(refresh: () => void) {
@@ -51,16 +52,11 @@ export function CourseActions({ id }: { id: number }) {
         onClick={toggle}
         className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand p-3 font-bold text-white hover:bg-violet-800"
       >
-        <svg
+        <Bookmark
           aria-hidden="true"
-          viewBox="0 0 24 24"
           className="size-5"
           fill={saved ? "currentColor" : "none"}
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path d="M5 3h14v18l-7-5-7 5Z" />
-        </svg>
+        />
         {saved ? "Curso guardado" : "Guardar curso"}
       </button>
       <button
@@ -68,6 +64,10 @@ export function CourseActions({ id }: { id: number }) {
         onClick={share}
         className="w-full rounded-xl border border-brand p-3 font-bold text-brand hover:bg-violet-50"
       >
+        <Copy
+          aria-hidden="true"
+          className="mr-2 inline size-4 align-text-bottom"
+        />
         Copiar enlace
       </button>
       <p role="status" className="text-sm text-muted empty:hidden">

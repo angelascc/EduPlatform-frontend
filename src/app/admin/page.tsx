@@ -1,4 +1,4 @@
-import { AdminDashboard } from "@/components/account/AdminDashboard";
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
 export const metadata = {
   title: "Administración | Eduplatform",
   robots: { index: false },

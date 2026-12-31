@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AuthForm } from "@/components/auth/AuthForm";
+import { AuthForm } from "@/components/form/AuthForm";
 
 export const metadata = {
   title: "Restablecer contraseña | Eduplatform",

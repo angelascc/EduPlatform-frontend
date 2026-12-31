@@ -1,8 +1,9 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/services/auth-client";
 
 export function SignOut() {
   const router = useRouter();
@@ -14,7 +15,7 @@ export function SignOut() {
     try {
       const result = await authClient.signOut();
       if (result.error) throw result.error;
-      router.replace("/login");
+      router.replace("/");
     } catch {
       setFailed(true);
       setBusy(false);
@@ -25,8 +26,9 @@ export function SignOut() {
       <button
         onClick={signOut}
         disabled={busy}
-        className="w-full px-3 py-2 text-left text-sm font-semibold text-rose-700 hover:underline"
+        className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm font-semibold text-rose-700 hover:underline"
       >
+        <LogOut aria-hidden="true" className="size-4" />
         {busy ? "Cerrando sesión…" : "Cerrar sesión"}
       </button>
       {failed && (

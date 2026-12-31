@@ -1,15 +1,21 @@
-import { notFound } from "next/navigation";
-import { CourseManagement } from "@/components/courses/CourseManagement";
+"use client";
 
-export const metadata = {
-  title: "Editar curso | Eduplatform",
-  robots: { index: false },
-};
+import { EditCourseForm } from "@/components/form/EditCourseForm";
+import { useEditor } from "@/hooks/useEditor";
+import { useCollection } from "@/hooks/useCollection";
+import { CollectionState } from "@/components/ui/CollectionState";
+import type { Category } from "@/lib/courses";
 
-export default async function Page({
-  params,
-}: PageProps<"/courses/[id]/edit">) {
-  const { id } = await params;
-  if (!/^[1-9]\d*$/.test(id) || Number(id) > 2147483647) notFound();
-  return <CourseManagement id={Number(id)} />;
+export default function General() {
+  const { course, back, setCourse } = useEditor();
+  const categories = useCollection<Category>("categories");
+  if (!categories.items) return <CollectionState state={categories} />;
+  return (
+    <EditCourseForm
+      initial={course}
+      categories={categories.items}
+      back={back}
+      onSaved={setCourse}
+    />
+  );
 }

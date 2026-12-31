@@ -1,4 +1,4 @@
-import { AuthForm } from "@/components/auth/AuthForm";
+import { AuthForm } from "@/components/form/AuthForm";
 
 export const metadata = { title: "Iniciar sesión | Eduplatform" };
 

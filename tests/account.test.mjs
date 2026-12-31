@@ -1,15 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getPanel } from "../src/components/account/sections.ts";
+import { sections, accountView } from "../src/lib/account.ts";
 
-test("La cuenta muestra secciones propias de cada rol", () => {
-  const items = (role) => getPanel(role).groups.flatMap((group) => group.items);
-  assert.ok(items("user").includes("Certificados"));
-  assert.ok(!items("user").includes("Cursos que imparto"));
-  assert.ok(items("teacher").includes("Cursos que imparto"));
-  assert.ok(items("admin").includes("Auditoría"));
-  for (const role of ["user", "teacher", undefined, "unknown"]) {
-    assert.ok(!items(role).includes("Usuarios"));
-    assert.ok(!items(role).includes("Auditoría"));
-  }
+test("La navegación de cuenta incluye solo las cuatro secciones personales", () => {
+  assert.deepEqual(Object.values(sections), [
+    "Editar perfil",
+    "Mi cuenta",
+    "Mi plan",
+    "Mis pagos",
+  ]);
+  for (const view of Object.keys(sections))
+    assert.equal(accountView(view), view);
+});
+
+test("Los enlaces directos se conservan y la vista inicial es Mi cuenta", () => {
+  for (const view of ["password", "notifications", "certificates"])
+    assert.equal(accountView(view), view);
+  for (const view of ["", "unknown", "constructor"])
+    assert.equal(accountView(view), "account");
 });

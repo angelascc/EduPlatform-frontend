@@ -1,8 +1,9 @@
 "use client";
 
+import { Bell, LayoutDashboard, Presentation } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/services/auth-client";
 import { managementRole } from "@/lib/courses";
 import { ProfileMenu } from "./ProfileMenu";
 
@@ -38,20 +39,26 @@ export function SessionLinks() {
     );
   const { user } = data;
   const role = managementRole(user);
-  const links = [{ href: "/my-learning", label: "Mi aprendizaje" }];
-  if (role === "teacher")
-    links.push({ href: "/teaching/courses", label: "Enseñanza" });
-  if (role === "admin") links.push({ href: "/admin", label: "Administración" });
+  const links = [
+    { href: "/my-learning", label: "Mi aprendizaje", icon: null },
+    ...(role === "teacher"
+      ? [{ href: "/teaching", label: "Enseñanza", icon: Presentation }]
+      : []),
+    ...(role === "admin"
+      ? [{ href: "/admin", label: "Administración", icon: LayoutDashboard }]
+      : []),
+  ];
   return (
     <div className="ml-auto flex items-center gap-2 sm:gap-5">
-      {links.map(({ href, label }) => (
+      {links.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
           aria-current={pathname === href ? "page" : undefined}
-          className="hidden hover:text-brand aria-current:text-brand md:block"
+          className={`hover:text-brand aria-current:text-brand ${Icon ? "" : "hidden md:block"}`}
         >
-          {label}
+          {Icon && <Icon aria-hidden="true" className="size-5 md:hidden" />}
+          <span className="sr-only md:not-sr-only">{label}</span>
         </Link>
       ))}
       <Link
@@ -59,20 +66,9 @@ export function SessionLinks() {
         aria-label="Notificaciones"
         className="p-1 hover:text-brand"
       >
-        <svg
-          className="size-5"
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M5 10a7 7 0 1 1 14 0c0 6 2 6 2 8H3c0-2 2-2 2-8ZM10 21a3 3 0 0 0 4 0" />
-        </svg>
+        <Bell aria-hidden="true" className="size-5" />
       </Link>
-      <ProfileMenu key={user.id} user={user} links={links} />
+      <ProfileMenu key={user.id} user={user} />
     </div>
   );
 }

@@ -1,84 +1,21 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { authClient } from "@/lib/auth-client";
-import {
-  getCourseData,
-  getAllPages,
-  type Course,
-  CourseError,
-} from "@/lib/courses";
-import {
-  activePlanIds,
-  mergeCourses,
-  type Purchase,
-  type Subscription,
-  type Plan,
-} from "@/lib/learning";
-import { Cover } from "@/components/courses/Cover";
+import { authClient } from "@/services/auth-client";
+import { AccessFilter } from "@/components/form/AccessFilter";
+import { loadLibrary, loadSaved } from "@/services/library";
+import { Cover } from "@/components/media/Cover";
+import { AccountRecords } from "@/components/account/AccountRecords";
 
-async function loadLibrary(signal: AbortSignal) {
-  const [orders, subscriptions] = await Promise.all([
-    getAllPages<Purchase>("purchases", signal),
-    getAllPages<Subscription>("subscriptions", signal),
-  ]);
-  const plans = await Promise.all(
-    activePlanIds(orders, subscriptions).map((id) =>
-      getCourseData<Plan>("membership-plans/" + id, signal).catch(() => null),
-    ),
-  );
-  const courses = mergeCourses(
-    orders,
-    plans.filter((plan) => plan !== null),
-  );
-  const items = await Promise.all(
-    courses.map(async (course) => {
-      try {
-        const progress = await getCourseData<{ percentage: number }>(
-          `courses/${course.id}/progress?limit=1`,
-          signal,
-        );
-        return { ...course, percentage: progress.percentage };
-      } catch (error) {
-        if (error instanceof CourseError && error.status === 403) return null;
-        return { ...course, percentage: null };
-      }
-    }),
-  );
-  return {
-    items: items.filter((item) => item !== null),
-    partial: plans.includes(null) || items.includes(null),
-  };
-}
-
-async function loadSaved(signal: AbortSignal) {
-  const keys = Object.keys(localStorage).filter(
-    (k) =>
-      /^eduplatform:saved:[1-9]\d*$/.test(k) && localStorage.getItem(k) === "1",
-  );
-  const courses = await Promise.all(
-    keys.map((k) =>
-      getCourseData<Course>("courses/" + k.split(":").pop(), signal).catch(
-        () => null,
-      ),
-    ),
-  );
-  return {
-    items: courses
-      .filter((c) => c !== null)
-      .map(({ id, title }) => ({
-        id,
-        title,
-        percentage: null,
-        membership: false,
-        purchased: false,
-      })),
-    partial: courses.includes(null),
-  };
-}
-
-const tabs = ["Todos los cursos", "En progreso", "Completados", "Guardados"];
+const tabs = [
+  "Todos los cursos",
+  "En progreso",
+  "Completados",
+  "Guardados",
+  "Certificados",
+];
 
 function Shelf({ tab, access }: { tab: string; access: string }) {
   const saved = tab === "Guardados";
@@ -130,7 +67,11 @@ function Shelf({ tab, access }: { tab: string; access: string }) {
               : "No hay cursos en esta selección."}
           </p>
           <Link href="/courses" className="font-semibold text-brand">
-            Explorar catálogo →
+            Explorar catálogo{" "}
+            <ArrowRight
+              aria-hidden="true"
+              className="inline size-4 align-text-bottom"
+            />
           </Link>
         </div>
       )}
@@ -141,9 +82,7 @@ function Shelf({ tab, access }: { tab: string; access: string }) {
             href={`/courses/${item.id}`}
             className="overflow-hidden rounded-2xl border border-violet-100 shadow-sm hover:shadow-lg"
           >
-            <Cover
-              course={{ id: item.id, title: item.title, categories: [] }}
-            />
+            <Cover course={item} />
             <div className="space-y-3 p-5">
               <p className="text-sm font-semibold text-brand">
                 {saved
@@ -207,24 +146,19 @@ export function Library() {
             </button>
           ))}
         </div>
-        {tab !== "Guardados" && (
-          <select
-            className="mb-2 rounded-lg border border-slate-300 p-2 text-sm"
-            aria-label="Tipo de acceso"
-            value={access}
-            onChange={(e) => setAccess(e.target.value)}
-          >
-            <option value="">Todo tipo de acceso</option>
-            <option value="purchased">Compra individual</option>
-            <option value="membership">Membresía</option>
-          </select>
+        {tab !== "Guardados" && tab !== "Certificados" && (
+          <AccessFilter value={access} onChange={setAccess} />
         )}
       </div>
-      <Shelf
-        key={data.user.id + ":" + (tab === "Guardados")}
-        tab={tab}
-        access={access}
-      />
+      {tab === "Certificados" ? (
+        <AccountRecords key={data.user.id} view="certificates" />
+      ) : (
+        <Shelf
+          key={data.user.id + ":" + (tab === "Guardados")}
+          tab={tab}
+          access={access}
+        />
+      )}
     </>
   );
 }

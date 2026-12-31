@@ -1,28 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { authClient } from "@/lib/auth-client";
-import { getCourseData, managementRole } from "@/lib/courses";
-
-const metrics = {
-  users: "Usuarios",
-  publishedCourses: "Cursos publicados",
-  activePlans: "Planes activos",
-  activeSubscriptions: "Membresías activas",
-  completedLessons: "Lecciones completadas",
-  reviews: "Valoraciones",
-  certificates: "Certificados",
-};
-type Dashboard = Record<keyof typeof metrics, number> & {
-  paidSales: { currency: string; total: string }[];
-};
+import { authClient } from "@/services/auth-client";
+import { getDashboard, metrics, type Dashboard } from "@/services/admin";
+import { managementRole } from "@/lib/courses";
 
 function Metrics() {
   const [data, setData] = useState<Dashboard>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    getCourseData<Dashboard>("admin/dashboard", controller.signal)
+    getDashboard(controller.signal)
       .then(setData)
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true);

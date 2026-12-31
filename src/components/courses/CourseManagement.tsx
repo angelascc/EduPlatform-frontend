@@ -1,34 +1,28 @@
 "use client";
 
+import { ArrowLeft, Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/services/auth-client";
 import {
   canEditCourse,
-  CourseError,
   courseStatuses,
-  getAllPages,
-  getCourseData,
   managementRole,
   price,
-  type Category,
-  type Course,
-  type List,
 } from "@/lib/courses";
-import { EditCourseForm } from "./EditCourseForm";
-import { Pagination } from "./Pagination";
+import { ApiError } from "@/services/api";
+import { loadManagedCourses, type ManagedCourses } from "@/services/courses";
+import { EditCourseForm } from "@/components/form/EditCourseForm";
+import { Pagination } from "@/components/ui/Pagination";
 
 type Props = {
-  id?: number;
   page?: number;
   teaching?: boolean;
   create?: boolean;
 };
 type User = typeof authClient.$Infer.Session.user;
-type Result =
-  { course: Course | null; categories: Category[] } | List<Course> | Course[];
 
-export function CourseManagement({ id, page = 1, teaching, create }: Props) {
+export function CourseManagement({ page = 1, teaching, create }: Props) {
   const { data, isPending, error } = authClient.useSession();
   const user = data?.user;
   const role = managementRole(user);
@@ -37,23 +31,34 @@ export function CourseManagement({ id, page = 1, teaching, create }: Props) {
     <main className="mx-auto w-[88%] max-w-4xl flex-1 py-10">
       <Link
         className="font-semibold text-brand hover:underline"
-        href={id || create ? back : role === "admin" ? "/admin" : "/account"}
+        href={
+          create
+            ? back
+            : teaching
+              ? "/teaching"
+              : role === "admin"
+                ? "/admin"
+                : "/account"
+        }
       >
-        ←{" "}
-        {id || create
+        <ArrowLeft
+          aria-hidden="true"
+          className="inline size-4 align-text-bottom"
+        />{" "}
+        {create
           ? "Gestionar cursos"
-          : role === "admin"
-            ? "Administración"
-            : "Mi cuenta"}
+          : teaching
+            ? "Panel docente"
+            : role === "admin"
+              ? "Administración"
+              : "Mi cuenta"}
       </Link>
       <h1 className="mt-5 mb-7 text-3xl font-bold">
-        {id
-          ? "Editar curso"
-          : create
-            ? "Crear curso"
-            : teaching
-              ? "Cursos que imparto"
-              : "Gestionar cursos"}
+        {create
+          ? "Crear curso"
+          : teaching
+            ? "Cursos que imparto"
+            : "Gestionar cursos"}
       </h1>
       {isPending ? (
         <p role="status">Comprobando sesión…</p>
@@ -67,11 +72,10 @@ export function CourseManagement({ id, page = 1, teaching, create }: Props) {
         <p role="alert">No tienes permiso para editar cursos.</p>
       ) : (
         <ManagementContent
-          key={JSON.stringify([user.id, user.role, id, page, teaching, create])}
+          key={JSON.stringify([user.id, user.role, page, teaching, create])}
           user={user}
           teaching={teaching}
           create={create}
-          id={id}
           page={page}
         />
       )}
@@ -81,45 +85,25 @@ export function CourseManagement({ id, page = 1, teaching, create }: Props) {
 
 function ManagementContent({
   user,
-  id,
   page,
   teaching,
   create,
 }: Props & { user: User }) {
   const [status, setStatus] = useState("");
-  const [result, setResult] = useState<Result>();
+  const [result, setResult] = useState<ManagedCourses>();
   const [error, setError] = useState("");
 
   const role = managementRole(user);
-  const userId = user.id;
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    async function load(): Promise<Result> {
-      if (create)
-        return {
-          course: null,
-          categories: await getAllPages<Category>("categories", signal),
-        };
-      if (teaching) return getAllPages<Course>("courses/my-courses", signal);
-      if (!id)
-        return getCourseData<List<Course>>(
-          `courses/my-courses?page=${page}&limit=12`,
-          signal,
-        );
-      const course = await getCourseData<Course>(`courses/${id}`, signal);
-      if (!canEditCourse({ id: userId, role }, course.createdBy))
-        throw new CourseError(403);
-      const categories = await getAllPages<Category>("categories", signal);
-      return { course, categories };
-    }
-    load()
+    loadManagedCourses({ create, teaching, page }, signal)
       .then((value) => {
         if (!signal.aborted) setResult(value);
       })
       .catch((reason) => {
         if (signal.aborted) return;
-        const status = reason instanceof CourseError ? reason.status : 0;
+        const status = reason instanceof ApiError ? reason.status : 0;
         setError(
           status === 403
             ? "No tienes permiso para editar este curso."
@@ -131,7 +115,7 @@ function ManagementContent({
         );
       });
     return () => controller.abort();
-  }, [id, page, userId, role, teaching, create]);
+  }, [page, teaching, create]);
 
   if (error) return <p role="alert">{error}</p>;
   if (!result) return <p role="status">Cargando datos…</p>;
@@ -175,7 +159,11 @@ function ManagementContent({
           href="/courses/new"
           className="rounded-xl bg-brand px-4 py-3 font-semibold text-white hover:bg-violet-800"
         >
-          + Crear curso
+          <Plus
+            aria-hidden="true"
+            className="inline size-4 align-text-bottom"
+          />{" "}
+          Crear curso
         </Link>
       </div>
       {!courses.length && <p>No hay cursos para editar en esta página.</p>}

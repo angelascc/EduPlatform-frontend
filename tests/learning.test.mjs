@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { activePlanIds, mergeCourses } from "../src/lib/learning.ts";
-import { courseChanges, updateCourse } from "../src/lib/courses.ts";
+import { courseChanges } from "../src/lib/courses.ts";
+import { updateCourse } from "../src/services/courses.ts";
 
 const course = { id: 5, title: "Curso" };
 const orders = [

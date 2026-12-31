@@ -1,3 +1,4 @@
+import { select } from "@/styles/formStyles";
 import Link from "next/link";
 import { orders, type Category } from "@/lib/courses";
 
@@ -8,8 +9,6 @@ export function CatalogFilters({
   params: URLSearchParams;
   categories: Category[];
 }) {
-  const select =
-    "min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-brand";
   const categoryKey = params.has("subcategoryId")
     ? "subcategoryId"
     : "categoryId";
@@ -78,8 +77,8 @@ export function CatalogFilters({
           defaultValue={params.get("minRating") ?? ""}
         >
           <option value="">Valoración</option>
-          <option value="4">4 ★ o más</option>
-          <option value="4.5">4.5 ★ o más</option>
+          <option value="4">4 estrellas o más</option>
+          <option value="4.5">4.5 estrellas o más</option>
         </select>
         <select
           name="sortBy"

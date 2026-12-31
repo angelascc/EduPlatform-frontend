@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 export function CourseSearch() {
@@ -27,17 +28,7 @@ export function CourseSearch() {
         aria-label="Buscar"
         className="px-4 py-3 text-muted hover:text-brand"
       >
-        <svg
-          viewBox="0 0 24 24"
-          className="size-5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          aria-hidden="true"
-        >
-          <circle cx="10" cy="10" r="7" />
-          <path d="m15 15 6 6" />
-        </svg>
+        <Search aria-hidden="true" className="size-5" />
       </button>
     </form>
   );

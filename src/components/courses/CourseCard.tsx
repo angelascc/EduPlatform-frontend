@@ -1,7 +1,9 @@
+import { Star } from "lucide-react";
 import { EditCourseLink } from "./EditCourseLink";
 import Link from "next/link";
-import { getCourseData, price, type Course, type Reviews } from "@/lib/courses";
-import { Cover } from "./Cover";
+import { getReviews } from "@/services/reviews";
+import { price, type Course, type Reviews } from "@/lib/courses";
+import { Cover } from "@/components/media/Cover";
 
 export function Rating({ reviews }: { reviews: Reviews }) {
   return reviews.averageRating === null ? (
@@ -9,7 +11,10 @@ export function Rating({ reviews }: { reviews: Reviews }) {
   ) : (
     <span>
       <strong className="text-amber-700">
-        <span aria-hidden="true">★ </span>
+        <Star
+          aria-hidden="true"
+          className="inline size-4 fill-current align-text-bottom"
+        />
         {reviews.averageRating.toFixed(1)} / 5
       </strong>{" "}
       ({reviews.meta.total})
@@ -18,14 +23,12 @@ export function Rating({ reviews }: { reviews: Reviews }) {
 }
 
 export async function CourseCard({ course }: { course: Course }) {
-  const reviews = await getCourseData<Reviews>(
-    `courses/${course.id}/reviews?limit=1`,
-  ).catch(() => null);
+  const reviews = await getReviews(course.id, 1).catch(() => null);
   return (
-    <article className="relative">
+    <article className="group/card relative flex flex-col">
       <Link
         href={`/courses/${course.id}`}
-        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-violet-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus-visible:outline-brand"
+        className="group flex flex-1 flex-col overflow-hidden rounded-2xl border border-violet-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus-visible:outline-brand"
       >
         <Cover course={course} />
         <div className="flex flex-1 flex-col p-5">
@@ -46,7 +49,7 @@ export async function CourseCard({ course }: { course: Course }) {
           </div>
         </div>
       </Link>
-      <div className="absolute top-3 right-3 empty:hidden">
+      <div className="top-3 right-3 mt-2 self-end empty:hidden group-has-[img]/card:absolute group-has-[img]/card:mt-0">
         <EditCourseLink id={course.id} createdBy={course.createdBy} />
       </div>
     </article>

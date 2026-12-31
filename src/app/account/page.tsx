@@ -6,7 +6,7 @@ export default async function Page({ searchParams }: PageProps<"/account">) {
   const { view } = await searchParams;
   return (
     <main className="flex flex-1 border-y border-violet-100 bg-[#f7f7fc]">
-      <AccountPanel requested={typeof view === "string" ? view : "profile"} />
+      <AccountPanel requested={typeof view === "string" ? view : "account"} />
     </main>
   );
 }

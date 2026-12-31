@@ -1,28 +1,27 @@
+import { ArrowLeft } from "lucide-react";
 import { EditCourseLink } from "@/components/courses/EditCourseLink";
 import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CourseActions } from "@/components/courses/CourseActions";
-import { Cover } from "@/components/courses/Cover";
+import { VideoPreview } from "@/components/media/VideoPreview";
+import { Cover } from "@/components/media/Cover";
 import { Curriculum } from "@/components/courses/Curriculum";
 import { Rating } from "@/components/courses/CourseCard";
-import { Pagination } from "@/components/courses/Pagination";
-import {
-  categoryLink,
-  CourseError,
-  getCourseData,
-  pageNumber,
-  price,
-  type CourseDetail,
-  type Reviews,
-} from "@/lib/courses";
+import { ReviewList } from "@/components/courses/ReviewList";
+import { Pagination } from "@/components/ui/Pagination";
+import { categoryLink, pageNumber, price } from "@/lib/courses";
+import { CourseReviewForm } from "@/components/form/CourseReviewForm";
+import { getReviews } from "@/services/reviews";
+import { getCourse } from "@/services/courses";
+import { ApiError } from "@/services/api";
 
 const findCourse = cache(async (id: string) => {
   if (!/^[1-9]\d*$/.test(id) || Number(id) > 2147483647) notFound();
   try {
-    return await getCourseData<CourseDetail>("courses/" + id);
+    return await getCourse(id);
   } catch (error) {
-    if (error instanceof CourseError && error.status === 404) notFound();
+    if (error instanceof ApiError && error.status === 404) notFound();
     return null;
   }
 });
@@ -49,9 +48,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
         </a>
       </main>
     );
-  const reviews = await getCourseData<Reviews>(
-    `courses/${id}/reviews?limit=5&page=${page}`,
-  ).catch(() => null);
+  const reviews = await getReviews(id, 5, page).catch(() => null);
   const date = new Intl.DateTimeFormat("es-PE", {
     month: "long",
     year: "numeric",
@@ -66,7 +63,11 @@ export default async function CoursePage({ params, searchParams }: Props) {
             className="flex flex-wrap items-center gap-3 text-sm font-semibold text-violet-200"
           >
             <Link href="/courses" className="hover:underline">
-              ← Cursos
+              <ArrowLeft
+                aria-hidden="true"
+                className="inline size-4 align-text-bottom"
+              />{" "}
+              Cursos
             </Link>
             {course.categories.map(({ category }) => (
               <Link
@@ -99,7 +100,9 @@ export default async function CoursePage({ params, searchParams }: Props) {
       </div>
       <div className="mx-auto grid w-[88%] max-w-site gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-16">
         <aside className="mx-auto w-full max-w-md self-start overflow-hidden rounded-2xl border border-violet-100 bg-white shadow-lg lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 lg:-mt-64">
-          <Cover course={course} />
+          <VideoPreview videoUrl={course.videoUrl} title={course.title}>
+            <Cover course={course} />
+          </VideoPreview>
           <div className="p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-3xl font-bold">{price(course.price)}</p>
@@ -126,6 +129,10 @@ export default async function CoursePage({ params, searchParams }: Props) {
             <h2 className="mb-4 text-2xl font-bold">
               Opiniones de estudiantes
             </h2>
+            <CourseReviewForm
+              courseId={course.id}
+              authorId={course.createdBy}
+            />
             {!reviews ? (
               <p>No pudimos cargar las opiniones.</p>
             ) : !reviews.meta.total ? (
@@ -134,24 +141,11 @@ export default async function CoursePage({ params, searchParams }: Props) {
               </p>
             ) : (
               <>
-                {reviews.data.map((review) => (
-                  <article
-                    key={review.id}
-                    className="border-b border-violet-100 py-4"
-                  >
-                    <h3 className="font-semibold">
-                      {review.user.name}{" "}
-                      <span className="ml-2 text-amber-700">
-                        ★ {review.rating}/5
-                      </span>
-                    </h3>
-                    {review.comment && (
-                      <p className="mt-2 whitespace-pre-line text-muted">
-                        {review.comment}
-                      </p>
-                    )}
-                  </article>
-                ))}
+                <ReviewList
+                  items={reviews.data}
+                  average={reviews.averageRating}
+                  total={reviews.meta.total}
+                />
                 <Pagination meta={reviews.meta} base={`/courses/${id}?page=`} />
               </>
             )}

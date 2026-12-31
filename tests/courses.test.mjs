@@ -4,12 +4,12 @@ import {
   apiParams,
   canEditCourse,
   courseChanges,
-  updateCourse,
   catalogParams,
   categoryLink,
   pageNumber,
   price,
 } from "../src/lib/courses.ts";
+import { updateCourse } from "../src/services/courses.ts";
 
 test("Los filtros del catálogo se traducen a los parámetros públicos de la API", () => {
   const params = catalogParams({
