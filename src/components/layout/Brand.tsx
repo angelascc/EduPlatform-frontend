@@ -16,7 +16,9 @@ export function Brand({ compact = false }: { compact?: boolean }) {
         height={34}
         className="size-[1.45em]"
       />
-      Eduplatform
+      <span className={compact ? undefined : "max-[440px]:sr-only"}>
+        Eduplatform
+      </span>
     </Link>
   );
 }

@@ -8,14 +8,16 @@ export function Navbar() {
   return (
     <header className="border-b border-violet-100">
       <nav
-        className="mx-auto flex w-[94%] max-w-site flex-wrap items-center gap-3 py-4 text-sm font-semibold sm:gap-5 lg:min-h-21 lg:flex-nowrap"
+        className="relative mx-auto flex w-[94%] max-w-site flex-wrap items-center gap-3 py-4 text-sm font-semibold sm:gap-5 lg:min-h-21 lg:flex-nowrap"
         aria-label="Principal"
       >
         <Brand />
         <Link href="/courses" className="hover:text-brand">
           Catálogo
         </Link>
-        <Suspense fallback={<div className="flex-1" />}>
+        <Suspense
+          fallback={<span className="ml-auto size-10 lg:h-12 lg:flex-1" />}
+        >
           <CourseSearch />
         </Suspense>
         <SessionLinks />

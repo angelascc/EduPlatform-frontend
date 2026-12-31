@@ -12,14 +12,16 @@ export function SessionLinks() {
   const pathname = usePathname();
   if (isPending)
     return (
-      <span
-        className="ml-auto size-10 rounded-full bg-violet-50"
-        aria-label="Cargando sesión"
-      />
+      <div className="flex shrink-0 items-center gap-4">
+        <span
+          className="size-10 rounded-full bg-violet-50"
+          aria-label="Cargando sesión"
+        />
+      </div>
     );
   if (!data || error)
     return (
-      <div className="ml-auto flex items-center gap-4">
+      <div className="flex shrink-0 items-center gap-4">
         <Link href="/login" className="hidden hover:text-brand sm:block">
           Iniciar sesión
         </Link>
@@ -49,7 +51,7 @@ export function SessionLinks() {
       : []),
   ];
   return (
-    <div className="ml-auto flex items-center gap-2 sm:gap-5">
+    <div className="flex shrink-0 items-center gap-2 sm:gap-5">
       {links.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
@@ -61,14 +63,16 @@ export function SessionLinks() {
           <span className="sr-only md:not-sr-only">{label}</span>
         </Link>
       ))}
-      <Link
-        href="/account?view=notifications"
-        aria-label="Notificaciones"
-        className="p-1 hover:text-brand"
-      >
-        <Bell aria-hidden="true" className="size-5" />
-      </Link>
-      <ProfileMenu key={user.id} user={user} />
+      <div className="flex items-center gap-1 sm:gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
+        <Link
+          href="/account?view=notifications"
+          aria-label="Notificaciones"
+          className="grid size-10 place-items-center rounded-full transition-colors hover:bg-violet-50 hover:text-brand"
+        >
+          <Bell aria-hidden="true" className="size-5" />
+        </Link>
+        <ProfileMenu key={user.id} user={user} />
+      </div>
     </div>
   );
 }
