@@ -113,6 +113,18 @@ export function canEditCourse(
   return role === "admin" || (role === "teacher" && user?.id === createdBy);
 }
 
+export function managedCoursePath(role: "admin" | "teacher", id: number) {
+  return `/${role === "admin" ? "admin" : "teaching"}/courses/${id}`;
+}
+
+export function coursePath(slug: string) {
+  return "/courses/" + encodeURIComponent(slug);
+}
+
+export function validCourseSlug(slug: string) {
+  return /^(?!new$)(?!\d+$)(?!\.{1,2}$)[^/\\?#\s]{1,180}$/i.test(slug);
+}
+
 export function courseChanges(course: Course | null, fields: FormData) {
   const changes: Partial<
     Pick<Course, "title" | "slug" | "description" | "status"> & {
@@ -124,6 +136,10 @@ export function courseChanges(course: Course | null, fields: FormData) {
     const raw = String(fields.get(key) ?? "");
     if (!raw.trim())
       throw new Error("Completa el título, el slug y la descripción.");
+    if (key === "slug" && !validCourseSlug(raw.trim()))
+      throw new Error(
+        "Usa un slug como introduccion-a-python. No uses solo números ni la palabra new.",
+      );
     if (raw.trim() !== course?.[key].trim()) changes[key] = raw.trim();
   }
   const amount = String(fields.get("price") ?? "");

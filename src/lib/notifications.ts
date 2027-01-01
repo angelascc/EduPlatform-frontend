@@ -57,10 +57,14 @@ export function scopeLabel(row: AdminNotification) {
     return row.user
       ? personName(row.user) + " · " + row.user.email
       : "Cuenta específica";
-  return row.roles.length === allRoles.length
-    ? "Todos los roles"
-    : row.roles.map((role) => roleLabels[role]).join(", ");
+  return roleScope(row.roles);
 }
-export function publicationStatus(row: AdminNotification) {
+export function roleScope(roles: AudienceRole[]) {
+  if (!roles.length) return "Cuenta específica";
+  return roles.length === allRoles.length
+    ? "Todos los roles"
+    : roles.map((role) => roleLabels[role]).join(", ");
+}
+export function publicationStatus(row: Pick<AdminNotification, "channel">) {
   return row.channel === "PLATFORM" ? "Publicada" : "Borrador";
 }

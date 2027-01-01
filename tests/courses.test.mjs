@@ -4,12 +4,25 @@ import {
   apiParams,
   canEditCourse,
   courseChanges,
+  coursePath,
+  managedCoursePath,
+  validCourseSlug,
   catalogParams,
   categoryLink,
   pageNumber,
   price,
 } from "../src/lib/courses.ts";
-import { updateCourse } from "../src/services/courses.ts";
+import {
+  updateCourse,
+  getCourseBySlug,
+  getManagedCourse,
+} from "../src/services/courses.ts";
+
+test("Las fichas de gestión tienen rutas propias independientes del catálogo", () => {
+  assert.equal(managedCoursePath("teacher", 7), "/teaching/courses/7");
+  assert.equal(managedCoursePath("admin", 7), "/admin/courses/7");
+  assert.equal(coursePath("python"), "/courses/python");
+});
 
 test("Los filtros del catálogo se traducen a los parámetros públicos de la API", () => {
   const params = catalogParams({
@@ -118,4 +131,57 @@ test("PATCH usa la sesión y conserva los errores de permisos del servidor", asy
     return new Response(null, { status: 403 });
   });
   await assert.rejects(updateCourse(5, changes), { status: 403 });
+});
+
+test("El catálogo usa el slug y la ficha de gestión conserva el ID", async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    calls.push(url.pathname);
+    assert.equal(options.credentials, "include");
+    return Response.json({ id: 1, slug: "introduccion-a-python" });
+  });
+  const course = await getCourseBySlug("introduccion-a-python");
+  assert.equal(coursePath(course.slug), "/courses/introduccion-a-python");
+  await getManagedCourse("1", new AbortController().signal);
+  assert.deepEqual(calls, [
+    "/api/courses/slug/introduccion-a-python",
+    "/api/courses/1/management",
+  ]);
+  assert.equal(coursePath("diseño-web"), "/courses/dise%C3%B1o-web");
+  for (const slug of ["1", "new", "..", "a/b", "a?b", "a#b", "a b"])
+    assert.equal(validCourseSlug(slug), false);
+});
+
+test("El enlace numérico abre gestión solo para el administrador o docente propietario", async (t) => {
+  const { courseRedirect } = await import("../src/services/courseRedirect.ts");
+  let user = { id: "teacher-1", role: "teacher" };
+  let status = "PUBLISHED";
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(options.cache, "no-store");
+    if (url.pathname === "/api/auth/get-session") {
+      assert.equal(options.headers.cookie, "test=session");
+      return Response.json({ user });
+    }
+    assert.equal(url.pathname, "/api/courses/1");
+    return Response.json({
+      id: 1,
+      createdBy: "teacher-1",
+      slug: "python",
+      status,
+    });
+  });
+  assert.equal(await courseRedirect(1, 1), "/courses/python");
+  assert.equal(
+    await courseRedirect(1, 1, "test=session"),
+    "/teaching/courses/1",
+  );
+  user = { id: "another", role: "teacher" };
+  assert.equal(
+    await courseRedirect(1, 2, "test=session"),
+    "/courses/python?page=2",
+  );
+  status = "DRAFT";
+  await assert.rejects(courseRedirect(1, 1, "test=session"), { status: 404 });
+  user = { id: "admin", role: "admin" };
+  assert.equal(await courseRedirect(1, 1, "test=session"), "/admin/courses/1");
 });

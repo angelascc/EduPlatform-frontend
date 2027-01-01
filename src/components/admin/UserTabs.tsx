@@ -1,3 +1,5 @@
+import { managedCoursePath } from "@/lib/courses";
+import { RecordTabs } from "./RecordTabs";
 import { paymentStatuses } from "@/services/adminPayments";
 import { useEffect, useState, type ReactNode } from "react";
 import { TeacherCourses } from "./AdminCourses";
@@ -72,43 +74,12 @@ export function UserTabs({
     },
   ].filter((tab) => !tab.hidden);
   return (
-    <>
-      <div
-        role="tablist"
-        aria-label={teacher ? "Ficha de profesor" : "Ficha de usuario"}
-        className="grid grid-cols-2 border-b border-violet-100 px-1 @xl:flex @xl:px-4"
-      >
-        {tabs.map(({ id, name, Icon }, i) => (
-          <button
-            key={id}
-            type="button"
-            id={"tab-" + id}
-            role="tab"
-            aria-selected={id === selected}
-            aria-controls={"panel-" + id}
-            tabIndex={id === selected ? 0 : -1}
-            onClick={() => select(id)}
-            onKeyDown={(event) => {
-              const next = (
-                {
-                  ArrowRight: (i + 1) % tabs.length,
-                  ArrowLeft: (i + tabs.length - 1) % tabs.length,
-                  Home: 0,
-                  End: tabs.length - 1,
-                } as Record<string, number>
-              )[event.key];
-              if (next === undefined) return;
-              event.preventDefault();
-              select(tabs[next].id);
-              document.getElementById("tab-" + tabs[next].id)?.focus();
-            }}
-            className="flex flex-1 items-center justify-center gap-2 border-b-2 border-transparent px-1 py-4 text-xs font-semibold text-muted hover:text-brand aria-selected:border-brand aria-selected:text-brand @xl:flex-none @xl:px-3 @xl:text-sm"
-          >
-            <Icon aria-hidden className="hidden size-4 @2xl:block" />
-            {name}
-          </button>
-        ))}
-      </div>
+    <RecordTabs
+      label={teacher ? "Ficha de profesor" : "Ficha de usuario"}
+      tabs={tabs}
+      selected={selected}
+      select={select}
+    >
       {teacher && (courses.state.error || plans.state.error) && (
         <div role="alert" className="px-5 pt-4 text-sm text-red-800">
           No se pudo comprobar el historial de{" "}
@@ -131,19 +102,7 @@ export function UserTabs({
           </button>
         </div>
       )}
-      {tabs.map(({ id, content }) => (
-        <div
-          key={id}
-          role="tabpanel"
-          id={"panel-" + id}
-          aria-labelledby={"tab-" + id}
-          hidden={selected !== id}
-          tabIndex={0}
-        >
-          {selected === id && content}
-        </div>
-      ))}
-    </>
+    </RecordTabs>
   );
 }
 
@@ -206,12 +165,11 @@ function Courses({
     <AdminTable
       embedded
       title="Cursos comprados"
-      view="courses"
       icon={BookOpen}
       items={rows}
       query={query}
       onChange={onChange}
-      detailId={(row) => row.course.id}
+      detailHref={(row) => managedCoursePath("admin", row.course.id)}
       columns={[
         { key: "id", label: "ID", value: (r) => r.id },
         { key: "name", label: "Curso", value: (r) => r.course.title },

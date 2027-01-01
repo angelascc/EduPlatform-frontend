@@ -1,8 +1,8 @@
-import { CourseManagement } from "@/components/courses/CourseManagement";
+import { MyCourseList } from "@/components/admin/AdminCourses";
 export const metadata = {
-  title: "Enseñanza | Eduplatform",
+  title: "Mis cursos | Eduplatform",
   robots: { index: false },
 };
 export default function Page() {
-  return <CourseManagement />;
+  return <MyCourseList />;
 }

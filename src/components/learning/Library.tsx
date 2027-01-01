@@ -1,5 +1,6 @@
 "use client";
 
+import { coursePath } from "@/lib/courses";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -79,7 +80,7 @@ function Shelf({ tab, access }: { tab: string; access: string }) {
         {courses.map((item) => (
           <Link
             key={item.id}
-            href={`/courses/${item.id}`}
+            href={coursePath(item.slug)}
             className="overflow-hidden rounded-2xl border border-violet-100 shadow-sm hover:shadow-lg"
           >
             <Cover course={item} />

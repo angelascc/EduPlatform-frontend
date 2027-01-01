@@ -1,5 +1,6 @@
 "use client";
 
+import { coursePath } from "@/lib/courses";
 import { Bookmark, Copy } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 
@@ -8,7 +9,7 @@ function subscribe(refresh: () => void) {
   return () => window.removeEventListener("storage", refresh);
 }
 
-export function CourseActions({ id }: { id: number }) {
+export function CourseActions({ id, slug }: { id: number; slug: string }) {
   const key = "eduplatform:saved:" + id;
   const saved = useSyncExternalStore(
     subscribe,
@@ -37,7 +38,7 @@ export function CourseActions({ id }: { id: number }) {
   async function share() {
     try {
       await navigator.clipboard.writeText(
-        new URL("/courses/" + id, location.origin).href,
+        new URL(coursePath(slug), location.origin).href,
       );
       setMessage("Enlace copiado.");
     } catch {

@@ -1,3 +1,4 @@
+import { validCourseSlug } from "../lib/courses.ts";
 import { resourceFormat } from "../lib/curriculum.ts";
 import { uploadFile, type UploadProgress } from "./uploads.ts";
 import type {
@@ -7,7 +8,7 @@ import type {
   List,
   courseChanges,
 } from "../lib/courses.ts";
-import { getData, getAllPages, mutateContent } from "./api.ts";
+import { ApiError, getData, getAllPages, mutateContent } from "./api.ts";
 
 export async function updateCourse(
   id: number | undefined,
@@ -22,6 +23,18 @@ export async function updateCourse(
 
 export function getCourse(id: number | string, signal?: AbortSignal) {
   return getData<CourseDetail>("courses/" + id, signal);
+}
+
+export function getCourseBySlug(slug: string, signal?: AbortSignal) {
+  if (!validCourseSlug(slug)) throw new ApiError(404);
+  return getData<CourseDetail>(
+    "courses/slug/" + encodeURIComponent(slug),
+    signal,
+  );
+}
+
+export function getManagedCourse(id: string, signal: AbortSignal) {
+  return getData<CourseDetail>("courses/" + id + "/management", signal);
 }
 
 export function getCategories(signal?: AbortSignal) {

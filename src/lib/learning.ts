@@ -1,6 +1,6 @@
 import type { Course } from "./courses.ts";
 
-export type CourseRef = Pick<Course, "id" | "title" | "imageUrl">;
+export type CourseRef = Pick<Course, "id" | "slug" | "title" | "imageUrl">;
 export type Purchase = {
   id: number;
   status: string;

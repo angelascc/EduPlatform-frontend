@@ -57,7 +57,8 @@ export async function loadSaved(signal: AbortSignal) {
   return {
     items: courses
       .filter((c) => c !== null)
-      .map(({ id, title, imageUrl }) => ({
+      .map(({ id, slug, title, imageUrl }) => ({
+        slug,
         id,
         title,
         imageUrl,

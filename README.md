@@ -48,15 +48,20 @@ Para enviar correos de recuperación, configura `RESEND_API_KEY` y `MAIL_FROM` �
 Desde el menú de cuenta puedes cerrar sesión. En **Editar perfil**, el nombre de usuario es único y se guarda en minúsculas. El rol de trabajo describe tu ocupación y no modifica tus permisos. La foto se sube desde el menú lateral (JPG, PNG, GIF o WebP de hasta 10 MB). La API guarda los archivos en `uploads/avatars` o en el directorio configurado con `AVATAR_DIR`.
 
 El [panel docente](http://localhost:3001/teaching) muestra los cursos publicados, los alumnos únicos, los certificados emitidos y la media de todas las valoraciones. Incluye los cursos del docente en cualquier estado. Cada alumno con una compra pagada o una membresía activa pagada se cuenta una vez por curso y una sola vez en el total. Se excluye al propio docente.
+En [Valoraciones](http://localhost:3001/teaching/reviews), cada docente puede consultar las opiniones de todos sus cursos, incluso los archivados, y filtrarlas por curso y puntuación.
+En [Certificados](http://localhost:3001/teaching/certificates), el docente puede buscar al alumno que recibió cada certificado, filtrar por curso y consultar la fecha de emisión y el código.
 
 Los docentes pueden editar sus propios cursos desde [Gestionar cursos](http://localhost:3001/teaching/courses). Los administradores pueden editar cualquier curso desde [Administración → Cursos](http://localhost:3001/admin?view=courses) mediante el icono de edición.
+
+Las fichas de gestión usan `/admin/courses/[id]` para administradores y `/teaching/courses/[id]` para docentes. Al recargar la página o abrir el enlace directamente se mantiene el panel correspondiente. El ID de la tabla enlaza a `/courses/[id]`, que abre la gestión para administradores y docentes propietarios o el catálogo para otros visitantes si el curso está publicado. **Vista del curso** abre la ficha pública en `/courses/[slug]`.
+
+Desde ambos paneles, abre la ficha de un curso y selecciona **Valoraciones** para ver su puntuación media y las opiniones de sus alumnos. Esta consulta está disponible para cursos publicados. En la pestaña **Certificados** puedes ver quién recibió un certificado de ese curso, la fecha de emisión y el código.
 
 | Sección | Ruta | Acciones |
 | --- | --- | --- |
 | Información general | `/courses/[id]/edit` | Editar datos, portada, video de presentación, categorías y precio. Seleccionar borrador, publicado o archivado y guardar los cambios. |
 | Contenido del curso | `/courses/[id]/edit/curriculum` | Crear módulos, desplegarlos para añadir lecciones, editar títulos y descripciones, cambiar el orden y eliminar contenido. |
 | Recursos | `/courses/[id]/edit/resources` | Elegir módulo y lección, subir y reemplazar archivos y configurar si se permite la descarga. |
-| Valoraciones | `/courses/[id]/edit/reviews` | Consultar la puntuación media y las opiniones de cursos publicados. |
 
 En **Información general**, elige una portada horizontal (JPG, PNG, WebP o GIF de hasta 10 MB) y un video de presentación (MP4 o WebM de hasta 500 MB). Ambos son opcionales. Puedes previsualizarlos, reemplazarlos o quitarlos. Los cambios se aplican al guardar y se muestra el progreso de cada subida. El catálogo, la ficha y Mi aprendizaje muestran únicamente las portadas subidas al curso. Cuando un curso no tiene portada, se muestra sin imagen.
 

@@ -61,6 +61,8 @@ export function Control({
 
 export function RecordDetail({
   view,
+  back,
+  actions,
   title,
   subtitle,
   edit,
@@ -68,6 +70,8 @@ export function RecordDetail({
   children,
 }: {
   view: string;
+  back?: string;
+  actions?: ReactNode;
   title: string;
   subtitle: string;
   edit?: Action;
@@ -78,7 +82,7 @@ export function RecordDetail({
     <div className="space-y-5">
       <Link
         className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline"
-        href={"/admin?view=" + view}
+        href={back ?? "/admin?view=" + view}
       >
         <ArrowLeft className="size-4" />
         Volver al listado
@@ -91,16 +95,19 @@ export function RecordDetail({
             </p>
             <h1 className={heading}>{title}</h1>
           </div>
-          {edit && (
-            <Control
-              target={edit}
-              label={"Editar " + title}
-              className={primary + " inline-flex items-center gap-2"}
-            >
-              <Pencil className="size-4" />
-              Editar
-            </Control>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {actions}
+            {edit && (
+              <Control
+                target={edit}
+                label={"Editar " + title}
+                className={primary + " inline-flex items-center gap-2"}
+              >
+                <Pencil className="size-4" />
+                Editar
+              </Control>
+            )}
+          </div>
         </header>
         {fields && <RecordFields fields={fields} />}
         {children}

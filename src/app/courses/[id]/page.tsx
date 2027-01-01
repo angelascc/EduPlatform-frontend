@@ -1,8 +1,10 @@
 import { ArrowLeft } from "lucide-react";
 import { EditCourseLink } from "@/components/courses/EditCourseLink";
+import { cookies } from "next/headers";
+import { courseRedirect } from "@/services/courseRedirect";
 import { cache } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { CourseActions } from "@/components/courses/CourseActions";
 import { VideoPreview } from "@/components/media/VideoPreview";
 import { Cover } from "@/components/media/Cover";
@@ -10,16 +12,21 @@ import { Curriculum } from "@/components/courses/Curriculum";
 import { Rating } from "@/components/courses/CourseCard";
 import { ReviewList } from "@/components/courses/ReviewList";
 import { Pagination } from "@/components/ui/Pagination";
-import { categoryLink, pageNumber, price } from "@/lib/courses";
+import {
+  categoryLink,
+  coursePath,
+  validCourseSlug,
+  pageNumber,
+  price,
+} from "@/lib/courses";
 import { CourseReviewForm } from "@/components/form/CourseReviewForm";
 import { getReviews } from "@/services/reviews";
-import { getCourse } from "@/services/courses";
+import { getCourseBySlug } from "@/services/courses";
 import { ApiError } from "@/services/api";
 
 const findCourse = cache(async (id: string) => {
-  if (!/^[1-9]\d*$/.test(id) || Number(id) > 2147483647) notFound();
   try {
-    return await getCourse(id);
+    return await getCourseBySlug(id);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     return null;
@@ -28,7 +35,9 @@ const findCourse = cache(async (id: string) => {
 
 type Props = PageProps<"/courses/[id]">;
 export async function generateMetadata({ params }: Props) {
-  const course = await findCourse((await params).id);
+  const { id } = await params;
+  if (/^\d+$/.test(id)) return { title: "Curso | Eduplatform" };
+  const course = await findCourse(id);
   return {
     title: (course?.title ?? "Curso") + " | Eduplatform",
     description: course?.description.slice(0, 160),
@@ -38,17 +47,37 @@ export async function generateMetadata({ params }: Props) {
 export default async function CoursePage({ params, searchParams }: Props) {
   const { id } = await params;
   const page = pageNumber((await searchParams).page);
-  const course = await findCourse(id);
+  const numeric = /^\d+$/.test(id);
+  if (numeric) {
+    if (id.startsWith("0") || Number(id) > 2147483647) notFound();
+    const jar = await cookies();
+    const token =
+      jar.get("__Secure-better-auth.session_token") ??
+      jar.get("better-auth.session_token");
+    const destination = await courseRedirect(
+      Number(id),
+      page,
+      token ? `${token.name}=${encodeURIComponent(token.value)}` : undefined,
+    ).catch((error) => {
+      if (error instanceof ApiError && error.status === 404) notFound();
+      return null;
+    });
+    if (destination) redirect(destination);
+  }
+  const course = numeric ? null : await findCourse(id);
   if (!course)
     return (
       <main className="m-auto p-8 text-center">
         <h1 className="mb-4 text-2xl font-bold">No pudimos cargar el curso</h1>
-        <a className="text-brand" href={`/courses/${id}`}>
+        <a className="text-brand" href={coursePath(id)}>
           Volver a intentar
         </a>
       </main>
     );
-  const reviews = await getReviews(id, 5, page).catch(() => null);
+  if (!validCourseSlug(course.slug)) notFound();
+  const path = coursePath(course.slug);
+  if (id !== course.slug) redirect(path + (page > 1 ? "?page=" + page : ""));
+  const reviews = await getReviews(course.id, 5, page).catch(() => null);
   const date = new Intl.DateTimeFormat("es-PE", {
     month: "long",
     year: "numeric",
@@ -108,7 +137,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
               <p className="text-3xl font-bold">{price(course.price)}</p>
               <EditCourseLink id={course.id} createdBy={course.createdBy} />
             </div>
-            <CourseActions id={course.id} />
+            <CourseActions id={course.id} slug={course.slug} />
             <p className="mt-5 border-t border-violet-100 pt-4 text-sm text-muted">
               Curso en línea · A tu ritmo
             </p>
@@ -123,7 +152,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
           </section>
           <section>
             <h2 className="mb-4 text-2xl font-bold">Contenido del curso</h2>
-            <Curriculum id={course.id} />
+            <Curriculum id={course.id} slug={course.slug} />
           </section>
           <section id="opiniones" className="border-t border-violet-100 pt-7">
             <h2 className="mb-4 text-2xl font-bold">
@@ -146,7 +175,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
                   average={reviews.averageRating}
                   total={reviews.meta.total}
                 />
-                <Pagination meta={reviews.meta} base={`/courses/${id}?page=`} />
+                <Pagination meta={reviews.meta} base={path + "?page="} />
               </>
             )}
           </section>

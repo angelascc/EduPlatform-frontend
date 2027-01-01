@@ -42,7 +42,7 @@ type Props<T> = {
   create?: Action;
   createLabel?: string;
   embedded?: boolean;
-  detailId?: (item: T) => number | string;
+  detailHref?: (item: T) => string;
   edit?: (item: T) => Action;
   columns: TableColumn<T>[];
   items: T[];
@@ -57,7 +57,7 @@ export function AdminTable<T extends { id: string | number }>({
   title,
   icon: Icon,
   embedded,
-  detailId,
+  detailHref,
   create,
   createLabel,
   edit,
@@ -249,7 +249,7 @@ export function AdminTable<T extends { id: string | number }>({
                   </th>
                 );
               })}
-              {view && (
+              {(view || detailHref) && (
                 <th
                   className="sticky right-0 bg-violet-50 px-2 text-center font-semibold"
                   scope="col"
@@ -261,12 +261,10 @@ export function AdminTable<T extends { id: string | number }>({
           </thead>
           <tbody>
             {result.items.map((item) => {
-              const href =
-                view &&
-                "/admin?view=" +
-                  view +
-                  "&id=" +
-                  encodeURIComponent(detailId ? detailId(item) : item.id);
+              const href = detailHref
+                ? detailHref(item)
+                : view &&
+                  "/admin?view=" + view + "&id=" + encodeURIComponent(item.id);
               const name = String(
                 columns.find((c) => c.key === "name")?.value(item) ?? item.id,
               );

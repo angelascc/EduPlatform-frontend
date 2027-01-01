@@ -1,5 +1,6 @@
 "use client";
 
+import { coursePath } from "@/lib/courses";
 import { link } from "@/styles/formStyles";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,7 +16,7 @@ const titles = {
   account: "Cambiar contraseña",
 };
 
-type Props = { courseId?: number } & (
+type Props = { courseKey?: string } & (
   | { mode: "reset-password"; token: string }
   | { mode: Exclude<keyof typeof titles, "reset-password">; token?: never }
 );
@@ -33,7 +34,7 @@ const errors: Record<string, string> = {
   SESSION_EXPIRED: "Tu sesión venció. Vuelve a iniciar sesión.",
 };
 
-export function AuthForm({ mode, token, courseId }: Props) {
+export function AuthForm({ mode, token, courseKey }: Props) {
   const router = useRouter();
   const { data, isPending } = authClient.useSession();
   const [busy, setBusy] = useState(false);
@@ -115,7 +116,7 @@ export function AuthForm({ mode, token, courseId }: Props) {
       } else if (reset || account) {
         setSuccess("Tu contraseña se actualizó correctamente.");
       } else {
-        router.replace(courseId ? `/courses/${courseId}` : "/account");
+        router.replace(courseKey ? coursePath(courseKey) : "/account");
       }
     });
   }

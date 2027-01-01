@@ -8,6 +8,8 @@ import {
   FolderTree,
   Presentation,
   ShieldCheck,
+  Star,
+  Award,
   Users,
   BookOpen,
   PanelLeftClose,
@@ -16,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 
-const groups = [
+const adminGroups = [
   {
     label: "Resumen",
     links: [
@@ -59,24 +61,75 @@ const groups = [
   },
 ];
 
+const teacherGroups = [
+  {
+    label: "Resumen",
+    links: [
+      { label: "Panel general", href: "/teaching", icon: LayoutDashboard },
+      { label: "Notificaciones", href: "/teaching/notifications", icon: Bell },
+    ],
+  },
+  {
+    label: "Enseñanza",
+    links: [
+      { label: "Mis cursos", href: "/teaching/courses", icon: BookOpen },
+      { label: "Alumnos inscritos", href: "/teaching/students", icon: Users },
+      { label: "Valoraciones", href: "/teaching/reviews", icon: Star },
+      { label: "Certificados", href: "/teaching/certificates", icon: Award },
+    ],
+  },
+];
+
 export function AdminSidebar({ view }: { view: string }) {
+  return (
+    <DashboardSidebar
+      current={view ? "/admin?view=" + view : "/admin"}
+      title="Administración"
+      groups={adminGroups}
+    />
+  );
+}
+
+export function TeacherSidebar({ current }: { current: string }) {
+  return (
+    <DashboardSidebar
+      current={current}
+      title="Panel docente"
+      groups={teacherGroups}
+    />
+  );
+}
+
+export function DashboardSidebar({
+  current,
+  title,
+  groups,
+  contained = false,
+}: {
+  current: string;
+  title: string;
+  groups: typeof adminGroups;
+  contained?: boolean;
+}) {
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
-  const current = view ? "/admin?view=" + view : "/admin";
+
   const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose;
   const MobileToggle = open ? X : Menu;
   return (
     <aside
-      className={`shrink-0 border-violet-100 bg-white text-ink transition-[width] motion-reduce:transition-none max-md:border-b md:border-r ${collapsed ? "md:w-20" : "md:w-52 lg:w-56 xl:w-64"}`}
+      className={`${contained ? "min-h-0 max-md:relative max-md:z-20" : ""} shrink-0 border-violet-100 bg-white text-ink transition-[width] motion-reduce:transition-none max-md:border-b md:border-r ${collapsed ? "md:w-20" : "md:w-52 lg:w-56 xl:w-64"}`}
     >
-      <div className="sticky top-0 max-h-dvh overflow-y-auto space-y-2 p-2 md:space-y-4 md:px-3 md:py-[var(--admin-gutter)]">
+      <div
+        className={`${contained ? "scrollbar-hidden md:max-h-full md:overflow-y-auto" : "sticky top-0 max-h-dvh overflow-y-auto"} space-y-2 p-2 md:space-y-4 md:px-3 md:py-[var(--admin-gutter)]`}
+      >
         <div
           className={`flex items-center justify-between px-2 ${collapsed ? "md:justify-center" : ""}`}
         >
           <span
             className={`text-xs font-bold uppercase tracking-widest text-muted ${collapsed ? "md:sr-only" : ""}`}
           >
-            Administración
+            {title}
           </span>
           <button
             aria-label={
@@ -101,8 +154,8 @@ export function AdminSidebar({ view }: { view: string }) {
         </div>
         <nav
           id="admin-navigation"
-          aria-label="Administración"
-          className={`divide-y divide-violet-100 ${open ? "" : "max-md:hidden"}`}
+          aria-label={title}
+          className={`divide-y divide-violet-100 ${contained ? "scrollbar-hidden max-md:absolute max-md:inset-x-0 max-md:top-full max-md:max-h-[65dvh] max-md:overflow-y-auto max-md:border-y max-md:border-violet-100 max-md:bg-white max-md:p-3 max-md:shadow-lg" : ""} ${open ? "" : "max-md:hidden"}`}
         >
           {groups.map((group) => (
             <div key={group.label} className="space-y-1 py-3 first:pt-0">

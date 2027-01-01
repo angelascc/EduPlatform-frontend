@@ -81,7 +81,7 @@ function Modules({ id }: { id: number }) {
   );
 }
 
-export function Curriculum({ id }: { id: number }) {
+export function Curriculum({ id, slug }: { id: number; slug: string }) {
   const { data, isPending, error } = authClient.useSession();
   if (isPending) return <p role="status">Comprobando acceso…</p>;
   if (error) return <p>No pudimos comprobar tu acceso al curso.</p>;
@@ -91,7 +91,7 @@ export function Curriculum({ id }: { id: number }) {
         ¿Ya tienes acceso?{" "}
         <Link
           className="font-semibold text-brand hover:underline"
-          href={`/login?course=${id}`}
+          href={`/login?course=${encodeURIComponent(slug)}`}
         >
           Inicia sesión
         </Link>{" "}

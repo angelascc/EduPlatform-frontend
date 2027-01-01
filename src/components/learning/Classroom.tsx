@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authClient } from "@/services/auth-client";
 import { ApiError } from "@/services/api";
-import { managementRole } from "@/lib/courses";
+import { coursePath, managementRole } from "@/lib/courses";
 import { firstLesson, lessonLocation, lessonProgress } from "@/lib/classroom";
 import { setLessonProgress } from "@/services/lessons";
 import { loadClassroom, type ClassroomData } from "@/services/classroom";
@@ -91,8 +91,11 @@ function CourseRoom({
         <p className="mb-5">
           {error || "Este curso todavía no tiene lecciones."}
         </p>
-        <Link className={navButton} href={`/courses/${id}`}>
-          Volver al curso
+        <Link
+          className={navButton}
+          href={room ? coursePath(room.course.slug) : "/courses"}
+        >
+          {room ? "Volver al curso" : "Volver al catálogo"}
         </Link>
       </div>
     );
@@ -119,7 +122,7 @@ function Player({ initial }: { initial: ClassroomData }) {
   const progress = lessonProgress(lessons);
   const back = preview
     ? `/courses/${course.id}/edit/curriculum`
-    : `/courses/${course.id}`;
+    : coursePath(course.slug);
   if (!location)
     return (
       <div className={statusStyle}>

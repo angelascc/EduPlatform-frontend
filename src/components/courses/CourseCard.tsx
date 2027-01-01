@@ -2,7 +2,7 @@ import { Star } from "lucide-react";
 import { EditCourseLink } from "./EditCourseLink";
 import Link from "next/link";
 import { getReviews } from "@/services/reviews";
-import { price, type Course, type Reviews } from "@/lib/courses";
+import { coursePath, price, type Course, type Reviews } from "@/lib/courses";
 import { Cover } from "@/components/media/Cover";
 
 export function Rating({ reviews }: { reviews: Reviews }) {
@@ -27,7 +27,7 @@ export async function CourseCard({ course }: { course: Course }) {
   return (
     <article className="group/card relative flex flex-col">
       <Link
-        href={`/courses/${course.id}`}
+        href={coursePath(course.slug)}
         className="group flex flex-1 flex-col overflow-hidden rounded-2xl border border-violet-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus-visible:outline-brand"
       >
         <Cover course={course} />
