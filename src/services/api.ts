@@ -30,7 +30,7 @@ export async function getAllPages<T>(path: string, signal?: AbortSignal) {
   const items: T[] = [];
   for (let page = 1; ; page++) {
     const { data, meta } = await getData<List<T>>(
-      `${path}?limit=100&page=${page}`,
+      `${path}${path.includes("?") ? "&" : "?"}limit=100&page=${page}`,
       signal,
     );
     items.push(...data);

@@ -32,29 +32,6 @@ export function getCatalog(params: URLSearchParams) {
   return getData<List<Course>>("courses?" + params);
 }
 
-export type ManagedCourses =
-  { course: Course | null; categories: Category[] } | List<Course> | Course[];
-
-export async function loadManagedCourses(
-  {
-    create,
-    teaching,
-    page = 1,
-  }: { create?: boolean; teaching?: boolean; page?: number },
-  signal: AbortSignal,
-): Promise<ManagedCourses> {
-  if (create)
-    return {
-      course: null,
-      categories: await getCategories(signal),
-    };
-  if (teaching) return getAllPages<Course>("courses/my-courses", signal);
-  return getData<List<Course>>(
-    `courses/my-courses?page=${page}&limit=12`,
-    signal,
-  );
-}
-
 export async function saveCourseMedia(
   course: Course,
   kind: "image" | "video",

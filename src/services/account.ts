@@ -1,3 +1,4 @@
+import type { NotificationRecord } from "../lib/notifications.ts";
 import { getAllPages } from "./api.ts";
 import type { Subscription, Purchase } from "../lib/learning.ts";
 
@@ -16,12 +17,6 @@ type Certificate = {
   course: { title: string };
   certificateCode: string;
 };
-type Notification = {
-  id: number;
-  type: string;
-  createdAt: string;
-  readAt: string | null;
-};
 export const accountRecords = {
   purchases: (signal: AbortSignal) => getAllPages<Order>("purchases", signal),
   subscriptions: (signal: AbortSignal) =>
@@ -29,5 +24,5 @@ export const accountRecords = {
   certificates: (signal: AbortSignal) =>
     getAllPages<Certificate>("certificates", signal),
   notifications: (signal: AbortSignal) =>
-    getAllPages<Notification>("notifications", signal),
+    getAllPages<NotificationRecord>("notifications", signal),
 };

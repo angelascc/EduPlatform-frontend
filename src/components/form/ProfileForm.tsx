@@ -89,22 +89,31 @@ export function ProfileForm({ refresh }: { refresh: () => void }) {
             <RequiredMark />
             <input
               className={input}
-              name="firstName"
+              name="name"
               required
               pattern=".*\S.*"
               autoComplete="given-name"
               maxLength={80}
-              defaultValue={profile?.firstName ?? details.name}
+              defaultValue={details.name}
             />
           </label>
           <label>
-            Apellido
+            Apellido paterno
             <input
               className={input}
               name="lastName"
               autoComplete="family-name"
               maxLength={80}
               defaultValue={profile?.lastName ?? ""}
+            />
+          </label>
+          <label>
+            Apellido materno
+            <input
+              className={input}
+              name="maidenName"
+              maxLength={80}
+              defaultValue={profile?.maidenName ?? ""}
             />
           </label>
           <label>

@@ -69,7 +69,7 @@ function Workspace({
 }) {
   const [course, setCourse] = useState<Course>();
   const [error, setError] = useState("");
-  const back = role === "teacher" ? "/teaching/courses" : "/account/courses";
+  const back = role === "teacher" ? "/teaching/courses" : "/admin?view=courses";
   useEffect(() => {
     const ctrl = new AbortController();
     getCourse(id, ctrl.signal)
@@ -90,7 +90,7 @@ function Workspace({
           aria-hidden="true"
           className="inline size-4 align-text-bottom"
         />{" "}
-        {role === "teacher" ? "Cursos que imparto" : "Gestionar cursos"}
+        {role === "teacher" ? "Cursos que imparto" : "Cursos"}
       </Link>
       {error ? (
         <p role="alert" className="mt-6">

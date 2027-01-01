@@ -1,3 +1,4 @@
+import { notificationTitle } from "@/lib/notifications";
 import { useEffect, useState } from "react";
 import { accountRecords, type Payment } from "@/services/account";
 
@@ -13,18 +14,11 @@ const statuses: Record<string, string> = {
   PENDING: "Pendiente",
   CANCELLED: "Cancelada",
 };
-const messages: Record<string, string> = {
-  "payment.confirmed": "Pago confirmado",
-  "payment.refunded": "Pago reembolsado",
-  "certificate.issued": "Certificado emitido",
-  "subscription.activated": "Membresía activada",
-  "subscription.revoked": "Membresía revocada",
-  "subscription.cancelled": "Membresía cancelada",
-};
 type Row = {
   id: number;
   title: string;
   detail: string;
+  message?: string | null;
   payments?: Payment[];
   currency?: string;
 };
@@ -59,7 +53,8 @@ async function load(view: View, signal: AbortSignal): Promise<Row[]> {
     case "notifications":
       return (await accountRecords[view](signal)).map((n) => ({
         id: n.id,
-        title: messages[n.type] ?? n.type,
+        title: notificationTitle(n),
+        message: n.message,
         detail: date(n.createdAt),
       }));
   }
@@ -100,6 +95,9 @@ export function AccountRecords({ view }: { view: View }) {
         <li key={row.id} className="py-4 wrap-anywhere">
           <h2 className="font-semibold">{row.title}</h2>
           <p className="mt-1 text-sm text-muted">{row.detail}</p>
+          {row.message && (
+            <p className="mt-2 whitespace-pre-line text-sm">{row.message}</p>
+          )}
           {row.payments?.map((payment) => (
             <p
               key={payment.id}

@@ -65,7 +65,9 @@ test("El perfil usa rutas privadas y conserva el error de nickname duplicado", a
     assert.equal(url.pathname, "/api/users/me/profile");
     assert.equal(options.method, "PUT");
     assert.deepEqual(JSON.parse(options.body), {
-      firstName: "Ana",
+      name: "Ana",
+      lastName: "López",
+      maidenName: "García",
       username: "ana",
     });
     return new Response(null, { status: 409 });
@@ -75,7 +77,12 @@ test("El perfil usa rutas privadas y conserva el error de nickname duplicado", a
     plan: null,
   });
   await assert.rejects(
-    saveProfile({ firstName: "Ana", username: "ana" }),
+    saveProfile({
+      name: "Ana",
+      lastName: "López",
+      maidenName: "García",
+      username: "ana",
+    }),
     (error) => error instanceof ApiError && error.status === 409,
   );
 });

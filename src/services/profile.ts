@@ -9,8 +9,8 @@ export const networks = {
 };
 type Profile = Record<keyof typeof networks, string | null> & {
   username: string | null;
-  firstName: string;
   lastName: string | null;
+  maidenName: string | null;
   birthday: string | null;
   jobTitle: string | null;
   bio: string | null;

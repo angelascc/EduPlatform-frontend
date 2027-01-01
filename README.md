@@ -49,7 +49,7 @@ Desde el menú de cuenta puedes cerrar sesión. En **Editar perfil**, el nombre 
 
 El [panel docente](http://localhost:3001/teaching) muestra los cursos publicados, los alumnos únicos, los certificados emitidos y la media de todas las valoraciones. Incluye los cursos del docente en cualquier estado. Cada alumno con una compra pagada o una membresía activa pagada se cuenta una vez por curso y una sola vez en el total. Se excluye al propio docente.
 
-Los docentes pueden editar sus propios cursos desde [Gestionar cursos](http://localhost:3001/teaching/courses). Los administradores pueden editar cualquier curso desde [Gestionar cursos](http://localhost:3001/account/courses). Selecciona **Editar curso** para abrir el panel.
+Los docentes pueden editar sus propios cursos desde [Gestionar cursos](http://localhost:3001/teaching/courses). Los administradores pueden editar cualquier curso desde [Administración → Cursos](http://localhost:3001/admin?view=courses) mediante el icono de edición.
 
 | Sección | Ruta | Acciones |
 | --- | --- | --- |

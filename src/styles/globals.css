@@ -16,6 +16,17 @@
   }
 }
 
+/* Align the shared navigation with the full-width admin workspace. */
+body:has(> main[data-admin]) {
+  --admin-gutter: clamp(0.75rem, 1.8vw, 2rem);
+
+  & > header > nav,
+  & > footer {
+    width: calc(100% - 2 * var(--admin-gutter));
+    max-width: none;
+  }
+}
+
 /* The editor scrolls below the shared navbar. */
 body:has(> main[data-course-editor]) {
   height: 100dvh;

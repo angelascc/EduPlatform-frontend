@@ -104,7 +104,7 @@ function MediaField({
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-brand hover:bg-violet-50 focus-within:ring-2">
+        <label className="relative flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-brand hover:bg-violet-50 focus-within:ring-2">
           <Upload aria-hidden="true" className="size-4" />
           {src ? "Cambiar archivo" : "Elegir archivo"}
           <input
