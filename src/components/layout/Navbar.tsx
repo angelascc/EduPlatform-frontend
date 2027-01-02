@@ -8,7 +8,7 @@ export function Navbar() {
   return (
     <header className="border-b border-violet-100">
       <nav
-        className="relative mx-auto flex w-[94%] max-w-site flex-wrap items-center gap-3 py-4 text-sm font-semibold sm:gap-5 lg:min-h-21 lg:flex-nowrap"
+        className="relative mx-(--admin-gutter) flex flex-wrap items-center gap-3 py-4 text-sm font-semibold sm:gap-5 lg:min-h-21 lg:flex-nowrap"
         aria-label="Principal"
       >
         <Brand />

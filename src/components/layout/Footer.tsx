@@ -9,7 +9,7 @@ export function Footer() {
     return null;
 
   return (
-    <footer className="mx-auto mt-auto flex min-h-18 w-[88%] max-w-site flex-col items-center justify-between gap-1 py-5 text-center text-sm font-medium sm:min-h-[86px] sm:flex-row sm:gap-8 sm:py-0 sm:text-base">
+    <footer className="mx-(--admin-gutter) mt-auto flex min-h-18 flex-col items-center justify-between gap-1 py-5 text-center text-sm font-medium sm:min-h-[86px] sm:flex-row sm:gap-8 sm:py-0 sm:text-base">
       <Brand compact />
       <button
         type="button"
