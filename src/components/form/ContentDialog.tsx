@@ -7,7 +7,7 @@ import { ResourceFileField } from "./ResourceFileField";
 import { UploadStatus } from "./UploadStatus";
 import { mutateContent } from "@/services/api";
 import { uploadResource, uploadLessonFile } from "@/services/content";
-import type { UploadProgress } from "@/services/uploads";
+import { storageError, type UploadProgress } from "@/services/uploads";
 import { LessonFileField } from "./LessonFileField";
 import { editorMessage } from "@/lib/editorMessage";
 
@@ -107,7 +107,7 @@ export function ContentDialog<T extends SectionItem | Resource>({
           } catch (reason) {
             setPartial(saved);
             setError(
-              `La lección se guardó, pero no se pudo subir «${file.name}». ${editorMessage(reason)}`,
+              `La lección se guardó, pero no se pudo subir «${file.name}». ${storageError(reason) ?? editorMessage(reason)}`,
             );
             setBusy(false);
             return;
@@ -119,7 +119,11 @@ export function ContentDialog<T extends SectionItem | Resource>({
       }
     } catch (reason) {
       setUpload(undefined);
-      setError(editorMessage(reason));
+      setError(
+        (kind === "lesson-resources" && !remove
+          ? storageError(reason)
+          : undefined) ?? editorMessage(reason),
+      );
       setBusy(false);
     }
   }

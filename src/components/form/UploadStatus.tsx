@@ -1,7 +1,8 @@
 import { LoaderCircle } from "lucide-react";
 import type { UploadProgress } from "@/services/uploads";
 
-export function UploadStatus({ name, percent }: UploadProgress) {
+export function UploadStatus({ name, percent, phase }: UploadProgress) {
+  const saving = phase === "saving";
   return (
     <div className="mb-3 rounded-xl bg-violet-50 p-3">
       <div
@@ -13,9 +14,9 @@ export function UploadStatus({ name, percent }: UploadProgress) {
             aria-hidden="true"
             className="size-4 shrink-0 motion-safe:animate-spin"
           />
-          {percent === 100 ? "Guardando en el servidor…" : "Subiendo archivo…"}
+          {saving ? "Confirmando guardado…" : "Subiendo archivo…"}
         </span>
-        {percent !== null && (
+        {!saving && percent !== null && (
           <span aria-hidden="true" className="tabular-nums">
             {percent}%
           </span>
@@ -26,7 +27,7 @@ export function UploadStatus({ name, percent }: UploadProgress) {
       </p>
       <progress
         aria-label={"Subida de " + name}
-        value={percent ?? undefined}
+        value={saving ? undefined : (percent ?? undefined)}
         max={100}
         className="mt-2 block h-1.5 w-full overflow-hidden rounded-full accent-brand"
       />

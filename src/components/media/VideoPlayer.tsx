@@ -28,6 +28,13 @@ export function VideoPlayer({
       ) : failed ? (
         <p className="p-5 text-center">
           No se pudo reproducir el video.{" "}
+          <button
+            type="button"
+            className="mr-3 underline"
+            onClick={() => setFailed(false)}
+          >
+            Reintentar
+          </button>
           <a
             className="underline"
             href={source}

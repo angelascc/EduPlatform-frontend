@@ -29,6 +29,14 @@ NEXT_PUBLIC_API_URL=http://localhost:3000
 
 Las variables con el prefijo `NEXT_PUBLIC_` pueden quedar expuestas en el navegador. Evita guardar secretos en ellas.
 
+## Archivos en Tigris
+
+Los avatares, las portadas, los videos y los archivos de lecciones y recursos se guardan en un bucket privado de Tigris. El navegador envía el archivo como cuerpo binario a la API con su tipo MIME y la sesión de Better Auth. La API valida los permisos y transmite el archivo a Tigris. Al terminar el envío, el formulario espera la confirmación del guardado.
+
+Configura las credenciales y el bucket de Tigris únicamente en el backend. El frontend utiliza `NEXT_PUBLIC_API_URL` y las URL de medios que devuelve la API. Comprueba que `API_PUBLIC_URL` en el servidor coincida con el origen público de la API. Los reproductores usan esas URL directamente para permitir solicitudes por rango.
+
+Si ya había archivos locales, deben estar en el bucket con sus rutas relativas originales bajo `avatars/`, `courses/` y `lessons/`. Las URL de la API se mantienen.
+
 ## Autenticación
 
 Inicia el backend con `FRONTEND_URL=http://localhost:3001` y `BETTER_AUTH_URL=http://localhost:3000`. Abre el frontend con `localhost` para que el origen coincida con la configuración del backend.
@@ -45,7 +53,7 @@ Para enviar correos de recuperación, configura `RESEND_API_KEY` y `MAIL_FROM` �
 
 ## Edición de cursos
 
-Desde el menú de cuenta puedes cerrar sesión. En **Editar perfil**, el nombre de usuario es único y se guarda en minúsculas. El rol de trabajo describe tu ocupación y no modifica tus permisos. La foto se sube desde el menú lateral (JPG, PNG, GIF o WebP de hasta 10 MB). La API guarda los archivos en `uploads/avatars` o en el directorio configurado con `AVATAR_DIR`.
+Desde el menú de cuenta puedes cerrar sesión. En **Editar perfil**, el nombre de usuario es único y se guarda en minúsculas. El rol de trabajo describe tu ocupación y no modifica tus permisos. La foto se sube desde el menú lateral (JPG, PNG, GIF o WebP de hasta 10 MB).
 
 El [panel docente](http://localhost:3001/teaching) muestra los cursos publicados, los alumnos únicos, los certificados emitidos y la media de todas las valoraciones. Incluye los cursos del docente en cualquier estado. Cada alumno con una compra pagada o una membresía activa pagada se cuenta una vez por curso y una sola vez en el total. Se excluye al propio docente.
 En [Valoraciones](http://localhost:3001/teaching/reviews), cada docente puede consultar las opiniones de todos sus cursos, incluso los archivados, y filtrarlas por curso y puntuación.
@@ -65,7 +73,7 @@ Desde ambos paneles, abre la ficha de un curso y selecciona **Valoraciones** par
 
 En **Información general**, elige una portada horizontal (JPG, PNG, WebP o GIF de hasta 10 MB) y un video de presentación (MP4 o WebM de hasta 500 MB). Ambos son opcionales. Puedes previsualizarlos, reemplazarlos o quitarlos. Los cambios se aplican al guardar y se muestra el progreso de cada subida. El catálogo, la ficha y Mi aprendizaje muestran únicamente las portadas subidas al curso. Cuando un curso no tiene portada, se muestra sin imagen.
 
-La API guarda estos archivos en `uploads/courses/<id>`. En producción, configura `COURSE_MEDIA_DIR` en un volumen persistente. La portada y el video de presentación son públicos cuando el curso está publicado.
+La portada y el video de presentación son públicos cuando el curso está publicado.
 
 **Eliminar un módulo también elimina sus lecciones, recursos y progreso asociado.** El editor pide confirmación antes de eliminar contenido.
 
@@ -85,7 +93,7 @@ Para gestionar cada archivo por separado, abre **Recursos**, selecciona la lecci
 - Videos MP4 y WebM de hasta 500 MB.
 - PDF, DOC, DOCX, XLSX, PPTX, MP3, WAV, OGG y ZIP de hasta 50 MB.
 
-La API guarda los archivos de las lecciones en `uploads/lessons` por defecto. En producción, configura `LESSON_VIDEO_DIR` en un volumen persistente y `API_PUBLIC_URL` con el origen público de la API. La reproducción requiere una sesión con acceso al curso.
+Para reproducir o descargar archivos de lecciones, la API requiere una sesión con acceso al curso.
 
 El botón **Marcar como completada** guarda el avance en la API. Pulsa **Completada** para deshacerlo. Los docentes del curso y los administradores sin inscripción pueden abrir la vista previa desde el editor sin registrar progreso.
 

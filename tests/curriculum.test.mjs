@@ -97,6 +97,10 @@ test("Los recursos se clasifican por archivo y se limita el tamaño por tipo", (
   }
   assert.throws(() => resourceFormat({ name: "vacío.png", size: 0 }), /vacío/);
   assert.throws(
+    () => resourceFormat({ name: "corto.pdf", size: 11 }),
+    /incompleto/,
+  );
+  assert.throws(
     () => resourceFormat({ name: "foto.png.html", size: 256 }),
     /formatos/,
   );

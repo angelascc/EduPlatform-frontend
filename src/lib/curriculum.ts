@@ -121,6 +121,8 @@ export function resourceFormat(file: Pick<File, "name" | "size">) {
   if (!format)
     throw new Error("Selecciona un archivo de los formatos admitidos.");
   if (!file.size) throw new Error("El archivo está vacío.");
+  if (file.size < 12)
+    throw new Error("El archivo está incompleto. Selecciona otro archivo.");
   if (file.size > format.limit * 1024 * 1024)
     throw new Error("El archivo supera el límite de " + format.limit + " MB.");
   return format;

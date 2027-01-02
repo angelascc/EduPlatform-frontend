@@ -4,7 +4,7 @@ import { Avatar } from "@/components/media/Avatar";
 import { UploadStatus } from "./UploadStatus";
 import { resourceFormat } from "@/lib/curriculum";
 import { uploadAvatar } from "@/services/profile";
-import type { UploadProgress } from "@/services/uploads";
+import { storageError, type UploadProgress } from "@/services/uploads";
 
 export function AvatarField({
   user,
@@ -34,9 +34,10 @@ export function AvatarField({
       const result = await uploadAvatar(file, mime, setUpload);
       setPhoto(result.image);
       refresh();
-    } catch {
+    } catch (reason) {
       setError(
-        "No se pudo subir la foto. Revisa la imagen y vuelve a intentarlo.",
+        storageError(reason) ??
+          "No se pudo subir la foto. Revisa la imagen y vuelve a intentarlo.",
       );
     } finally {
       setUpload(undefined);

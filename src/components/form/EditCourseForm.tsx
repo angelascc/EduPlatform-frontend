@@ -19,7 +19,7 @@ import {
 } from "@/lib/courses";
 import { ApiError } from "@/services/api";
 import { updateCourse, saveCourseMedia } from "@/services/courses";
-import type { UploadProgress } from "@/services/uploads";
+import { storageError, type UploadProgress } from "@/services/uploads";
 
 const messages: Record<number, string> = {
   400: "Revisa los campos y las categorías seleccionadas.",
@@ -107,7 +107,7 @@ export function EditCourseForm({
       const status = reason instanceof ApiError ? reason.status : 0;
       setError(
         pending
-          ? `${!initial ? "Borrador creado. " : ""}No se pudo guardar ${pending}. ${messages[status] ?? "Vuelve a intentarlo."}`
+          ? `${!initial ? "Borrador creado. " : ""}No se pudo guardar ${pending}. ${storageError(reason) ?? messages[status] ?? "Vuelve a intentarlo."}`
           : (messages[status] ??
               "No pudimos guardar el curso. Vuelve a intentarlo."),
       );
@@ -244,11 +244,7 @@ export function EditCourseForm({
           Volver al listado
         </Link>
         <button type="submit" disabled={busy} className={primary}>
-          {busy
-            ? "Guardando…"
-            : course
-              ? "Guardar cambios"
-              : "Crear borrador"}
+          {busy ? "Guardando…" : course ? "Guardar cambios" : "Crear borrador"}
         </button>
       </div>
     </form>
